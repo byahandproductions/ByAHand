@@ -17,19 +17,19 @@ body{font-family:'Plus Jakarta Sans','Cairo',sans-serif;background:#0F051D;color
 .btn2:hover{border-color:#EC4899}
 .in{width:100%;background:#0008;border:1px solid #3B185F;border-radius:.75rem;padding:.7rem 1rem;color:#fff}
 .in:focus{outline:none;border-color:#EC4899}
+select.in option{background:#1A0B2E;color:#F3E8FF}
 .card{background:#1A0B2E;border:1px solid #3B185F;border-radius:1.25rem}
 .lb{display:block;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#9ca3af;margin-bottom:.25rem}
 .hidden{display:none}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}.bag-arrow{animation:bob 1s ease-in-out infinite}
 .fcb{width:3rem;height:3rem;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;color:#fff;box-shadow:0 8px 20px #0008}
 
-/* ===== MOBILE POLISH (phones only) - styling only, no behaviour changed ===== */
+/* ===== MOBILE POLISH (phones only) ===== */
 html{-webkit-text-size-adjust:100%}
 body{overflow-x:clip}
 button,a,input,select,textarea,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media(max-width:639px){
  body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
- /* top bar: brand on row 1, buttons spread evenly on row 2 */
  header{padding-top:env(safe-area-inset-top)}
  #sb>div{font-size:11px;line-height:1.35;padding:.3rem .6rem}
  #hdr{height:auto!important;flex-wrap:wrap;row-gap:.5rem;padding:.5rem .75rem!important}
@@ -42,7 +42,6 @@ button,a,input,select,textarea,label{touch-action:manipulation;-webkit-tap-highl
  #hdr>div:last-child>*{flex:1 1 0;min-width:0}
  #hdr>div:last-child .btn2,#hdr>div:last-child .btn{width:100%;text-align:center;padding:.55rem .3rem;white-space:nowrap}
  .bag-arrow{font-size:10px}
- /* page */
  main#app{padding:1rem .85rem 2rem!important}
  #app h1.cz{font-size:1.6rem!important;margin-bottom:1.1rem!important}
  .card{border-radius:1rem}
@@ -50,14 +49,12 @@ button,a,input,select,textarea,label{touch-action:manipulation;-webkit-tap-highl
  .card.p-16{padding:2rem 1rem!important}
  #pmb{padding:1rem!important}
  #cartBox{padding:1rem!important;padding-bottom:calc(1rem + env(safe-area-inset-bottom))!important}
- /* easy-to-tap buttons and fields; 16px text stops iPhones zooming in when typing */
  .in,input,select,textarea{font-size:16px!important}
  .in{min-height:2.9rem}
  textarea.in{min-height:5rem}
  .btn{min-height:2.75rem;display:inline-flex;align-items:center;justify-content:center;text-align:center}
  .btn2{min-height:2.5rem}
  #pmb>button.absolute,#auth .flex.justify-between>button,#cartBox button[onclick*="cart"]{padding:.4rem .7rem;font-size:1.1rem}
- /* collection: two products per row */
  #grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.7rem!important}
  #grid .card>div.p-4{padding:.7rem!important}
  #grid .card>div.pt-0{padding-top:0!important}
@@ -65,9 +62,7 @@ button,a,input,select,textarea,label{touch-action:manipulation;-webkit-tap-highl
  #grid p.text-xs{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  #grid .card>div:last-child{flex-direction:column;align-items:stretch;gap:.5rem}
  #grid .card>div:last-child>*{width:100%!important;min-width:0!important;flex:none}
- /* coupons strip: one per row */
  #app .card.border-pink-500\/60 .flex-wrap>div{width:100%;justify-content:space-between}
- /* side menu, toasts, floating social buttons */
  #sdb{width:min(18rem,85vw)!important;padding-bottom:calc(1.5rem + env(safe-area-inset-bottom))!important}
  #sdb button.w-full.text-left{padding:1rem 0}
  #toast{left:.75rem!important;right:.75rem;bottom:calc(.9rem + env(safe-area-inset-bottom))!important}
@@ -124,26 +119,30 @@ button,a,input,select,textarea,label{touch-action:manipulation;-webkit-tap-highl
 <div id="pm" class="hidden fixed inset-0 z-50 bg-black/80 flex justify-center p-4 overflow-y-auto" onclick="if(event.target==this)this.classList.add('hidden')"><div id="pmb" class="card w-full max-w-3xl p-6 relative my-auto"></div></div>
 <div id="sd" class="hidden fixed inset-0 z-50 bg-black/60" onclick="if(event.target==this)side(0)"><div id="sdb" class="card h-full w-72 p-6 !rounded-none overflow-y-auto"></div></div>
 <div id="fc" class="fixed bottom-6 right-6 z-40 flex flex-col gap-3"></div>
-<datalist id="mdl"></datalist>
 <div id="toast" class="fixed bottom-6 left-6 z-50 space-y-2"></div>
 
 <script>
-/* ===== 1. PASTE YOUR FIREBASE CONFIG (Project settings > Your apps > Web) ===== */
+/* ===== 1. FIREBASE CONFIG ===== */
 const FB={apiKey:"AIzaSyBTLrXRUyVqjRBZndUBXwul_3K8_K7FeyE",authDomain:"byahand-89b4e.firebaseapp.com",projectId:"byahand-89b4e",storageBucket:"byahand-89b4e.firebasestorage.app",appId:"1:1003230017206:web:ed83341bd5fb97444ad817"};
 firebase.initializeApp(FB);
 const auth=firebase.auth(),db=firebase.firestore();
-/* delivery fee per governorate (EGP). Admin can override any of them from Admin > Store hours, InstaPay & delivery */
+
+/* delivery fee per governorate (EGP) */
 const FEES={Cairo:82,Giza:82,Alexandria:86,Qalyubia:100,'Port Said':100,Suez:100,Damietta:118,Dakahlia:100,Sharqia:100,Gharbia:100,Monufia:100,'Kafr El Sheikh':100,Beheira:100,Ismailia:100,'Beni Suef':100,Fayoum:106,Minya:106,Asyut:118,Sohag:112,Qena:112,Luxor:118,Aswan:112,'Red Sea':123,'New Valley':123,Matrouh:112,'North Coast':112,'South Sinai':123};
 const GOV=Object.keys(FEES);
 const fee=g=>{const o=(S.site.fees||{})[g];return o!=null&&o!==''?+o:(FEES[g]??0)};
 const freeAbove=()=>S.site.freeAbove!=null&&S.site.freeAbove!==''?+S.site.freeAbove:500;
 const shipFor=(it,g)=>it>freeAbove()?0:fee(g);
 const genCid=()=>'C'+[...crypto.getRandomValues(new Uint8Array(8))].map(n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');
-/* InstaPay: either an address (name@instapay) or an Egyptian mobile number */
+const OPEN_PKG_FEE=10;
+const BUNDLE_DISCOUNT=50;
+
+/* InstaPay validation */
 const okIPA=s=>/^[A-Za-z0-9._-]{3,}@[A-Za-z]{2,}$/.test(String(s||'').trim());
 const okInstaPhone=s=>/^(?:\+?20|0)1[0125]\d{8}$/.test(ph(s));
 const okInsta=s=>okIPA(s)||okInstaPhone(s);
-/* store hours: 24-hour clock, always evaluated in Egypt (Cairo) time, whatever the visitor's device says */
+
+/* store hours (Cairo time) */
 const pad=n=>String(n).padStart(2,'0');
 const m2s=m=>pad(Math.floor(m/60))+':'+pad(m%60);
 const s2m=s=>{const a=String(s||'0:0').split(':');return (+a[0]||0)*60+(+a[1]||0)};
@@ -170,31 +169,68 @@ function renderBar(){
 }
 function needOpen(){if(storeState().open)return true;toast('The store is closed right now'+(hoursTxt()?' (hours: '+hoursTxt()+', Egypt time)':'')+' · المتجر مغلق حالياً','e');return false}
 const tOpts=(sel,withEnd)=>{const L=[];for(let m=0;m<=(withEnd?1440:1410);m+=30)L.push(m);const sm=s2m(sel);if(sel&&!L.includes(sm)){L.push(sm);L.sort((a,b)=>a-b)}return L.map(m=>`<option value="${m2s(m)}" ${m2s(m)==sel?'selected':''}>${hl(m)}</option>`).join('')};
+
 const FALL="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' fill='%231A0B2E'/><text x='100' y='135' font-size='100' fill='%23EC4899' text-anchor='middle'>B</text></svg>";
 const LBL={pending:'Awaiting confirmation',approved:'Confirmed - preparing your order',sent_to_zink:'In production at Zink Print',rejected:'Cancelled',shipped:'On its way to you',delivered:'Delivered ✓',refused:'Delivery refused',returned:'Returned',cancelled:'Cancelled by customer'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const bad=e=>{e.onerror=null;e.src=FALL};
 const im=(s,c)=>`<img src="${esc(s||FALL)}" class="${c}" onerror="bad(this)">`;
+
 const MODELS=[...new Set("other|iPhone 16 Pro Max|iPhone 16 Pro|iPhone 16|iPhone 14 Pro|iPhone 13 Pro|iPhone 13 mini|iPhone 13|iPhone 12 Pro Max|iPhone 12 Pro|iPhone 12 mini|iPhone 11 Pro Max|iPhone 11 Pro|iPhone 11|iPhone X/XS|iPhone 7+|iPhone 7|iPhone 6+|iPhone 6|Samsung Galaxy S10|Samsung Galaxy S10 Lite|Samsung Galaxy S9 Plus|Samsung Note 4|Samsung Note 9|Samsung Note 10 Lite|Samsung Note 10 Pro/10+|Samsung Note 20 Ultra|Samsung Note 20 Plus|Samsung S20|Samsung S20 Plus|Samsung S20 FE|Samsung S20 Ultra|Samsung S21/S30|Samsung S21 Plus|Samsung S22 Ultra|Samsung S23|Samsung S23 Ultra|Samsung A02/M02|Samsung A022/M02S|Samsung A03s|Samsung A04|Samsung A05s|Samsung A12/M12|Samsung A13 4G|Samsung A14|Samsung A15|Samsung A20/A30/M10s|Samsung A20s|Samsung A21|Samsung A21s|Samsung A22 4G|Samsung A22 5G|Samsung A23|Samsung A24|Samsung A30s|Samsung A31/A8|Samsung A32 4G|Samsung A32 5G|Samsung A33|Samsung A35 5G|Samsung A51/M40s|Samsung A52|Samsung A53|Samsung A54|Samsung A70/A70s|Samsung A80|Samsung M11|Samsung M30s|Samsung M31|Samsung M33 5G|Samsung M51|Samsung M52|Samsung M53|Redmi 9|Redmi 9T|Redmi 10|Redmi 10C|Redmi 12|Redmi Note 8|Redmi Note 8 Pro|Redmi Note 9|Redmi Note 9S|Redmi Note 10 Pro|Redmi Note 10 5G|Redmi Note 10S|Redmi Note 11 5G|Redmi Note 11 Pro 5G/4G|Redmi Note 11S 4G|Redmi Note 11 T5G|Redmi Note 13|Xiaomi Redmi Note 7/7 Pro/Mi Note 7|Xiaomi Redmi Note 9|Xiaomi Note 9s/9 Pro|Xiaomi Note 8|Xiaomi HM Note 9S/9 Pro Max/Note 10 Lite|Xiaomi HM Note 10 Pro 5G|Xiaomi HM Note 11 5G|Xiaomi HM Note 11 4G|Xiaomi Mi 11T|Xiaomi Mi 12T|Xiaomi 9T/9T Pro|Mi Note 10 Lite|Huawei Nova 2i/Mate 10 Lite/Honor 9i|Huawei Nova 7|Huawei Honor 20 Pro|Huawei Honor 50 Lite/X20/Nova 8i|Huawei Honor 20/Nova 5T|Huawei Honor 20 Lite|Huawei Honor Play|Huawei Honor 8X|Huawei Mate 20 Pro|Realme 7|Realme 7 Pro|Realme 8|Realme 8 Pro|Realme 10|Realme 11|Realme C15/C12/C25|Realme C21|Realme C53|Realme 9i/Oppo A76/A36|Oppo F7|Oppo F11|Oppo A57|Oppo A52|Oppo A54 4G/A55 5G|Oppo A73/F17|Oppo A75|Oppo A80|Oppo A92/A72/A52|Oppo A93/Reno 4 Lite/F17 Pro/Reno 2F|Oppo Reno 2|Oppo Reno 2F/2Z|Oppo Reno 3|Oppo Reno 4 Pro|Oppo Reno 5|Oppo Reno 5 4G/5G|Oppo Reno 5 Pro|Oppo Reno 6 5G|Oppo Reno 8T 4G|Oppo Reno 10 5G".split('|'))];
+const modelOpts=()=>'<option value="">Select phone model</option>'+MODELS.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');
+
 const isCase=p=>/case/i.test(p.category||'');
 const isCloth=p=>/cloth|apparel|shirt|tee|hood|sweat|dress|jacket|pant/i.test(p.category||'')||(p.items||[]).some(i=>{const q=S.products.find(x=>x.id==i);return q&&isCloth(q)});
+const isCustomBundle=p=>!!p.customBundle;
 const noSize=p=>!isCase(p)&&!isCloth(p);
 const szt=z=>z?' ('+z+')':'';
-const pick=(p,id)=>noSize(p)?'':isCase(p)?`<input id="${id}" list="mdl" class="in !w-auto !py-2 text-xs" placeholder="Phone model" style="min-width:9rem">`:`<select id="${id}" class="in !w-auto !py-2 text-xs">${['S','M','L','XL'].map(z=>`<option>${z}</option>`).join('')}</select>`;
+
+/* Strict <select> dropdown for phone models on both mobile & desktop (no free-text typing) */
+const pick=(p,id)=>noSize(p)?'':isCase(p)?`<select id="${id}" class="in !w-auto !py-2 text-xs" style="min-width:9.5rem">${modelOpts()}</select>`:`<select id="${id}" class="in !w-auto !py-2 text-xs">${['S','M','L','XL'].map(z=>`<option>${z}</option>`).join('')}</select>`;
+
+/* Ratings & Comments */
 const rt=id=>{const a=(S.ratings||[]).filter(x=>x.pid==id);if(!a.length)return '';const m=a.reduce((t,x)=>t+x.stars,0)/a.length,k=Math.round(m);return `<div class="text-pink-400 text-sm">${'★'.repeat(k)}${'☆'.repeat(5-k)} <span class="text-xs text-gray-500">${m.toFixed(1)} (${a.length})</span></div>`};
-const canRate=id=>S.user&&S.orders.some(o=>o.status=='delivered'&&o.items.some(i=>i.pid==id));
-const myRate=id=>((S.ratings||[]).find(x=>x.pid==id&&S.user&&x.uid==S.user.uid)||{}).stars||0;
+const canRate=id=>S.user&&S.orders.some(o=>o.status=='delivered'&&o.items.some(i=>i.pid==id||i.pid==id));
+const myReview=id=>(S.ratings||[]).find(x=>x.pid==id&&S.user&&x.uid==S.user.uid)||{};
+const myRate=id=>myReview(id).stars||0;
+
 const nt=()=>S.site.notes?`<div class="card p-6 mt-6 max-w-3xl mx-auto"><h3 class="cz g text-lg mb-2">NOTES</h3><p class="text-sm text-gray-300 whitespace-pre-wrap">${esc(S.site.notes)}</p></div>`:'';
 const safe=u=>/^https?:\/\//.test(u||'')?u:'#';
 const ph=s=>String(s||'').replace(/[\s\-()]/g,'');
 const okPh=s=>/^\+?\d{10,15}$/.test(ph(s));
-const expect=o=>{let t=0;for(const i of o.items){const p=S.products.find(x=>x.id==i.pid);if(!p)return null;t+=+p.price}let d=0;if(o.coupon){const c=(S.coupons||[]).find(x=>x.id==o.coupon);if(!c)return null;d=c.type=='pct'?Math.round(t*c.value/100):Math.min(c.value,t)}return t-d};
+
+/* Bundle price helper: for custom bundles, sum of selected items minus 50 EGP */
+const bundlePrice=p=>{
+ if(isCustomBundle(p)){
+  const pool=(p.items||[]).map(i=>S.products.find(x=>x.id==i)).filter(Boolean);
+  if(!pool.length)return 0;
+  const minN=Math.min(pool.length,Math.max(2,+p.minItems||2));
+  const sorted=[...pool].map(x=>+x.price).sort((a,b)=>a-b);
+  const base=sorted.slice(0,minN).reduce((a,b)=>a+b,0);
+  return Math.max(0,base-BUNDLE_DISCOUNT);
+ }
+ return +p.price||0;
+};
+
+const expect=o=>{
+ let t=0;
+ for(const i of o.items){
+  if(i.customPrice){t+=+i.price;continue}
+  const p=S.products.find(x=>x.id==i.pid);
+  if(!p)return null;
+  t+=+p.price;
+ }
+ let d=0;
+ if(o.coupon){const c=(S.coupons||[]).find(x=>x.id==o.coupon);if(!c)return null;d=c.type=='pct'?Math.round(t*c.value/100):Math.min(c.value,t)}
+ return t-d+(+o.openFee||0);
+};
 const sum=()=>S.cart.reduce((a,i)=>a+i.price,0);
 const disc=s=>!S.coupon?0:S.coupon.type=='pct'?Math.round(s*S.coupon.value/100):Math.min(S.coupon.value,s);
 const govList=()=>{const L=(S.site.govs&&S.site.govs.length?S.site.govs:GOV).filter(g=>FEES[g]!=null);return L.length?L:GOV};
-const skuOf=p=>p.items&&p.items.length?p.items.map(i=>(S.products.find(x=>x.id==i)||{}).zinkSKU).join(' + '):p.zinkSKU;
-let S={user:null,profile:null,admin:false,unlocked:false,coupons:[],site:{},products:[],orders:[],allOrders:[],myCoupons:[],users:[],uq:'',atab:'orders',of:'all',oq:'',bagSeen:!!localStorage.getItem('bah_bagseen'),form:{},receipt:null,view:'shop',cart:JSON.parse(localStorage.getItem('bah_cart')||'[]')},unsubO=null,unsubC=null,unsubA=null,unsubM=null,unsubU=null,mode='in';
+const skuOf=p=>p.items&&p.items.length?p.items.map(i=>(S.products.find(x=>x.id==i)||{}).zinkSKU).filter(Boolean).join(' + '):p.zinkSKU;
+
+let S={user:null,profile:null,admin:false,unlocked:false,coupons:[],site:{},products:[],orders:[],allOrders:[],myCoupons:[],users:[],uq:'',atab:'orders',of:'all',oq:'',bagSeen:!!localStorage.getItem('bah_bagseen'),form:{},openPkg:false,receipt:null,view:'shop',cart:JSON.parse(localStorage.getItem('bah_cart')||'[]')},unsubO=null,unsubC=null,unsubA=null,unsubM=null,unsubU=null,mode='in';
 
 function toast(m,err){const d=document.createElement('div');d.className='px-4 py-3 rounded-xl text-sm border '+(err?'bg-red-950 border-red-500 text-red-200':'bg-[#1A0B2E] border-pink-500 text-pink-300');d.textContent=m;$('toast').appendChild(d);setTimeout(()=>d.remove(),3500)}
 function up(f,p,max=700){return new Promise((ok,no)=>{const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.72))};i.onerror=()=>no(new Error('Could not read this image'));i.src=u})}
@@ -203,19 +239,16 @@ const go=v=>{if(['checkout','orders','admin','account'].includes(v)&&!S.user){au
 
 /* ===== live shared data ===== */
 db.doc('settings/site').onSnapshot(s=>{S.site=s.data()||{};render()});
-db.collection('ratings').onSnapshot(s=>{S.ratings=s.docs.map(d=>d.data());render()});
+db.collection('ratings').onSnapshot(s=>{S.ratings=s.docs.map(d=>({id:d.id,...d.data()}));render()});
 db.collection('products').onSnapshot(s=>{S.products=s.docs.map(d=>({id:d.id,...d.data()}));render()});
 function startData(){
  if(unsubO){unsubO();unsubO=null}if(unsubC){unsubC();unsubC=null}if(unsubA){unsubA();unsubA=null}if(unsubM){unsubM();unsubM=null}if(unsubU){unsubU();unsubU=null}
  const u=S.user;if(!u)return;
  if(S.unlocked)unsubU=db.collection('users').onSnapshot(q=>{S.users=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));render()},e=>console.error(e));else S.users=[];
- /* coupons the admin sent to THIS customer (the database only lets you list your own) */
  unsubM=db.collection('coupons').where('forUid','==',u.uid).onSnapshot(c=>{S.cpErr='';S.myCoupons=c.docs.map(d=>({id:d.id,...d.data()}));render()},e=>{console.error(e);S.cpErr=e.message;render()});
  if(S.unlocked)unsubC=db.collection('coupons').onSnapshot(c=>{S.coupons=c.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.error(e));else S.coupons=[];
  const srt=s=>s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
- /* "My orders" is ALWAYS only this account's own orders - even for the admin */
  unsubO=db.collection('orders').where('uid','==',u.uid).onSnapshot(s=>{S.orders=srt(s);render()},e=>console.error(e));
- /* the admin dashboard has its own separate list with every order */
  if(S.unlocked)unsubA=db.collection('orders').onSnapshot(s=>{if(S.allLoaded)s.docChanges().forEach(c=>{if(c.type=='added'&&c.doc.data().uid!=u.uid)toast('🔔 New order from '+c.doc.data().customer.name)});S.allLoaded=true;S.allOrders=srt(s);render()},e=>console.error(e));else S.allOrders=[];
 }
 auth.onAuthStateChanged(async u=>{
@@ -223,11 +256,9 @@ auth.onAuthStateChanged(async u=>{
  if(unsubO){unsubO();unsubO=null}if(unsubC){unsubC();unsubC=null}if(unsubA){unsubA();unsubA=null}if(unsubM){unsubM();unsubM=null}if(unsubU){unsubU();unsubU=null}
  if(u){
   S.profile=(await db.doc('users/'+u.uid).get()).data()||S.profile||{};
-  /* old accounts get their permanent ID the first time they log in; everyone gets a "last login" stamp */
   if(!S.reg&&S.profile.name){if(!S.profile.cid){try{await claimCid(u.uid)}catch(e){console.error(e)}}db.doc('users/'+u.uid).set({lastLogin:Date.now()},{merge:true}).catch(()=>{})}
   try{S.admin=(await db.doc('admins/'+u.uid).get()).exists}catch(e){}
   if((u.email||'').toLowerCase()=='byahandproductions@gmail.com')S.admin=true;
-  /* admin is only "unlocked" if the database accepts the 3-code session */
   if(S.admin){try{await db.collection('coupons').limit(1).get();S.unlocked=true}catch(e){}}
   startData();
  }else if(['checkout','orders','admin','account'].includes(S.view))S.view='shop';
@@ -263,12 +294,22 @@ function cpHtml(){const L=myCps();if(!L.length)return '';return `<div class="car
 function showCoupons(){showM((S.cpErr?`<p class="text-xs text-red-400 mb-3">Could not load your coupons: ${esc(S.cpErr)}</p>`:'')+cpHtml()||'<h3 class="cz g text-xl mb-2">🎟 YOUR COUPONS</h3><p class="text-sm text-gray-300">You have no coupons right now. When we send you one it will show here and at the top of the Products page.<br><span dir="rtl">لا توجد كوبونات حالياً. عند إرسال كوبون لك سيظهر هنا.</span></p>')}
 function useCoupon(c){S.form.cc=c;S.wantCoupon=c;$('pm').classList.add('hidden');if(!S.cart.length)return toast('Coupon saved. Add something to your bag and it will be applied at checkout · أضف منتجاً وسيتم تطبيق الكوبون');go('checkout');if(S.view=='checkout')applyCoupon()}
 function vid(){const v=S.site.video;if(!v||!v.id)return '';return `<div class="rounded-2xl overflow-hidden mb-10 aspect-video w-full max-h-[70vh]"><iframe class="w-full h-full" src="https://www.youtube.com/embed/${esc(v.id)}?autoplay=1&mute=1&controls=0&loop=1&playlist=${esc(v.id)}&start=${+v.start||0}${v.end?'&end='+(+v.end):''}&rel=0&modestbranding=1" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>`}
-function cards(){const q=(S.q||'').trim().toLowerCase(),L=S.products.filter(p=>!q||[p.name,p.category,p.description].join(' ').toLowerCase().includes(q));return L.length?L.map(p=>`
- <div class="card overflow-hidden flex flex-col"><div class="cursor-pointer relative" onclick="openP('${p.id}')">${im(p.image,'aspect-square object-cover w-full')}${p.items&&p.items.length?'<span class="absolute top-2 left-2 btn !py-1">Bundle</span>':''}</div>
-  <div class="p-4 flex-1"><div class="text-[10px] uppercase tracking-widest text-pink-400">${esc(p.category)}</div><h3 class="cz font-bold text-white">${esc(p.name)}</h3>${rt(p.id)}<p class="text-xs text-gray-400 mt-1">${esc(p.description)}</p></div>
-  <div class="p-4 pt-0 flex flex-wrap items-center gap-2"><span class="cz text-pink-400 font-bold flex-1 whitespace-nowrap">EGP ${(+p.price).toLocaleString()}</span>
-   ${pick(p,'s_'+p.id)}
-   <button class="btn" onclick="addCart('${p.id}')">Add</button></div></div>`).join(''):'<p class="text-center text-gray-400 text-sm col-span-full">No products match your search.</p>'}
+
+function cards(){
+ const q=(S.q||'').trim().toLowerCase(),L=S.products.filter(p=>!q||[p.name,p.category,p.collection,p.description].join(' ').toLowerCase().includes(q));
+ return L.length?L.map(p=>{
+  const cb=isCustomBundle(p),fb=!cb&&p.items&&p.items.length;
+  const badge=cb?`<span class="absolute top-2 left-2 btn !py-1">Build Bundle · -EGP ${BUNDLE_DISCOUNT}</span>`:fb?'<span class="absolute top-2 left-2 btn !py-1">Bundle</span>':'';
+  const priceTxt=cb?`From EGP ${bundlePrice(p).toLocaleString()}`:`EGP ${(+p.price).toLocaleString()}`;
+  const action=cb?`<button class="btn" onclick="openP('${p.id}')">Customize</button>`:`${pick(p,'s_'+p.id)}<button class="btn" onclick="addCart('${p.id}')">Add</button>`;
+  return `
+ <div class="card overflow-hidden flex flex-col"><div class="cursor-pointer relative" onclick="openP('${p.id}')">${im(p.image,'aspect-square object-cover w-full')}${badge}</div>
+  <div class="p-4 flex-1"><div class="text-[10px] uppercase tracking-widest text-pink-400">${esc(p.collection||p.category)}</div><h3 class="cz font-bold text-white">${esc(p.name)}</h3>${rt(p.id)}<p class="text-xs text-gray-400 mt-1">${esc(p.description)}</p></div>
+  <div class="p-4 pt-0 flex flex-wrap items-center gap-2"><span class="cz text-pink-400 font-bold flex-1 whitespace-nowrap">${priceTxt}</span>
+   ${action}</div></div>`;
+ }).join(''):'<p class="text-center text-gray-400 text-sm col-span-full">No products match your search.</p>';
+}
+
 function shop(){
  const none=`<div class="card p-16 text-center max-w-xl mx-auto space-y-3"><div class="text-5xl">✨</div><h2 class="cz text-3xl text-white">No items yet</h2><p class="text-sm text-gray-400">Our first pieces are being made. Follow us to be the first to know.</p>${S.site.insta?`<a class="btn inline-block" target="_blank" rel="noopener" href="${esc(safe(S.site.insta))}">Follow on Instagram</a>`:''}${S.admin?'<p class="text-xs text-pink-400">Admin: add products from the Admin dashboard.</p>':''}</div>`;
  const list=`<h1 class="cz text-4xl g text-center mb-10">THE COLLECTION</h1><input id="q" type="search" class="in max-w-md mx-auto block mb-8" placeholder="Search products..." value="${esc(S.q)}" oninput="S.q=this.value;$('grid').innerHTML=cards()"><div id="grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">${cards()}</div>`;
@@ -277,10 +318,11 @@ function shop(){
 
 const fv=(id,d)=>S.form[id]!=null?S.form[id]:(d??'');
 const curGov=()=>{const g=($('cG')&&$('cG').value)||fv('cG',(S.profile||{}).governorate);return govList().includes(g)?g:govList()[0]};
-const calc=()=>{const sub=sum(),d=disc(sub),it=sub-d,g=curGov(),sh=shipFor(it,g);return{sub,d,it,g,sh,t:it+sh}};
+const calc=()=>{const sub=sum(),d=disc(sub),it=sub-d,g=curGov(),sh=shipFor(it,g),of=S.openPkg?OPEN_PKG_FEE:0;return{sub,d,it,g,sh,of,t:it+sh+of}};
 const sumHtml=()=>{const c=calc(),fa=freeAbove();return `<div class="text-sm space-y-1 border-t border-[#3B185F] pt-3">
  <div class="flex justify-between"><span>Items</span><span>EGP ${c.sub.toLocaleString()}</span></div>
  ${c.d?`<div class="flex justify-between text-pink-400"><span>Coupon ${esc(S.coupon.code)}</span><span>-EGP ${c.d.toLocaleString()}</span></div>`:''}
+ ${c.of?`<div class="flex justify-between text-pink-300"><span>Open package at delivery</span><span>+EGP ${c.of}</span></div>`:''}
  <div class="flex justify-between"><span>Delivery · ${esc(c.g)}</span><span>${c.sh?'EGP '+c.sh:'<b class="text-green-400">FREE</b>'}</span></div>
  <p class="text-[11px] text-gray-400">Free delivery when you pay more than EGP ${fa} · التوصيل مجاني عند الدفع بأكثر من ${fa} جنيه</p>
  <div class="flex justify-between font-bold text-base pt-1"><span>You pay by InstaPay</span><span class="text-pink-400">EGP ${c.t.toLocaleString()}</span></div></div>`};
@@ -288,6 +330,7 @@ function updSum(){if($('cSum'))$('cSum').innerHTML=sumHtml();if($('cB'))$('cB').
 const payBox=()=>{const s=S.site;if(!s.ipa&&!s.ipPhone&&!s.qrUrl)return '<p class="text-xs text-red-400">Payment details are not set up yet. Please contact us.</p>';
  const row=(l,v)=>`<div class="flex justify-between items-center gap-2"><span>${l}: <b class="font-mono select-text">${esc(v)}</b></span><button class="btn2" onclick="copyText('${esc(v)}')">Copy</button></div>`;
  return `<div class="p-4 rounded-xl bg-black/40 border border-[#3B185F] space-y-2 text-sm"><p class="text-xs text-gray-400">Send the exact total below to our InstaPay, then upload the screenshot of the transfer.</p>${s.ipa?row('InstaPay address (IPA)',s.ipa):''}${s.ipPhone?row('InstaPay phone',s.ipPhone):''}${s.qrUrl?`<img src="${esc(s.qrUrl)}" alt="InstaPay QR" class="w-44 mx-auto rounded-xl bg-white p-2" onerror="this.remove()">`:''}</div>`};
+
 function checkout(){
  const p=S.profile||{};
  if(!S.cart.length)return `<div class="card p-12 text-center">Your bag is empty.</div>`;
@@ -300,6 +343,10 @@ function checkout(){
   <div><label class="lb">Governorate</label><select id="cG" class="in" onchange="updSum()">${govList().map(g=>`<option value="${esc(g)}" ${g==c.g?'selected':''}>${esc(g)} · delivery EGP ${fee(g)}</option>`).join('')}</select></div>
   <div><label class="lb">City / District</label><input id="cC" class="in" placeholder="e.g. Maadi" value="${esc(fv('cC',p.city))}"></div>
   <div><label class="lb">Address</label><textarea id="cA" rows="2" class="in">${esc(fv('cA',p.address))}</textarea></div>
+  <label class="flex items-start gap-2.5 p-3 rounded-xl bg-black/40 border border-[#3B185F] cursor-pointer text-xs text-gray-200">
+   <input id="cOpenPkg" type="checkbox" class="mt-0.5 accent-pink-500" ${S.openPkg?'checked':''} onchange="S.openPkg=this.checked;updSum()">
+   <span><b>Open package at delivery (+EGP ${OPEN_PKG_FEE})</b> · Allow inspecting the parcel with the courier before signing.<br><span dir="rtl" class="text-gray-400">فتح الطرد لمعاينة المحتويات عند الاستلام (+10 جنيه)</span></span>
+  </label>
   ${S.site.deliveryWindow?`<p class="text-xs text-gray-400">Delivery time: ${esc(S.site.deliveryWindow)}</p>`:''}</div>
  <div class="card p-6 space-y-3"><h3 class="cz text-white">2. Pay with InstaPay</h3>
   <div class="p-3 rounded-xl bg-green-500/10 border border-green-500/40 text-xs">InstaPay only - there is no cash on delivery.<br><span dir="rtl">الدفع عبر إنستاباي فقط، ولا يوجد دفع عند الاستلام.</span></div>
@@ -316,7 +363,7 @@ function checkout(){
 }
 async function pickReceipt(e){const f=e.target.files[0];if(!f)return;try{const r=await up(f,'r',1100);if(r.length>700000)return toast('This image is too large, please upload a smaller screenshot','e');S.receipt=r;$('cRp').innerHTML=`<img src="${r}" class="mt-2 max-h-40 rounded-lg">`}catch(x){toast(x.message,'e')}}
 async function sha256(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-/* A customer ID is claimed ONCE (cids/{id} can be created but never changed or deleted), then saved on the account. It never changes. */
+
 async function claimCid(uid,extra){
  for(let k=0;k<6;k++){
   const c=genCid();
@@ -337,7 +384,7 @@ function orders(){
   <div class="grid md:grid-cols-3 gap-5 p-5 text-sm">
    <div class="space-y-1"><h4 class="cz text-pink-400 text-xs tracking-widest mb-1">DELIVERY TO</h4>${lbl('Name',esc(c.name))}${lbl('Phone',esc(c.phone))}${lbl('Alt phone',esc(c.phone2))}${lbl('Governorate',esc(c.governorate))}${lbl('City / district',esc(c.city))}${lbl('Address',esc(c.address))}</div>
    <div class="space-y-1"><h4 class="cz text-pink-400 text-xs tracking-widest mb-1">ITEMS</h4>${o.items.map(i=>`<div class="border-b border-[#3B185F] pb-1"><b class="text-white">${esc(i.name)}</b>${i.size?` <span class="text-pink-300">(${esc(i.size)})</span>`:''}<div class="text-xs text-gray-400">EGP ${esc(i.price)}</div></div>`).join('')}</div>
-   <div class="space-y-1"><h4 class="cz text-pink-400 text-xs tracking-widest mb-1">PAYMENT</h4>${lbl('Items','EGP '+(+o.total-(+o.shipping||0)+(+o.discount||0)).toLocaleString())}${o.coupon?lbl('Coupon',esc(o.coupon)+' · -EGP '+(+o.discount||0)):''}${lbl('Delivery',+o.shipping?'EGP '+o.shipping:'Free')}${lbl('Total paid','<b class="text-pink-400">EGP '+(+o.total).toLocaleString()+'</b>')}${lbl('Method','InstaPay')}${lbl('Refund to',esc(o.payerInstapay||'-'))}</div>
+   <div class="space-y-1"><h4 class="cz text-pink-400 text-xs tracking-widest mb-1">PAYMENT</h4>${lbl('Items','EGP '+(+o.total-(+o.shipping||0)-(+o.openFee||0)+(+o.discount||0)).toLocaleString())}${o.coupon?lbl('Coupon',esc(o.coupon)+' · -EGP '+(+o.discount||0)):''}${+o.openFee?lbl('Open package','+EGP '+o.openFee):''}${lbl('Delivery',+o.shipping?'EGP '+o.shipping:'Free')}${lbl('Total paid','<b class="text-pink-400">EGP '+(+o.total).toLocaleString()+'</b>')}${lbl('Method','InstaPay')}${lbl('Refund to',esc(o.payerInstapay||'-'))}</div>
   </div>
   ${o.status=='pending'||(o.status=='delivered'&&S.site.wa)?`<div class="px-5 pb-5">${o.status=='pending'?`<button class="btn2 text-red-400" onclick="cancelOrder('${o.id}')">Cancel order</button>`:''}${o.status=='delivered'&&S.site.wa?`<a class="btn2 inline-block" target="_blank" rel="noopener" href="https://wa.me/${esc(S.site.wa)}?text=${encodeURIComponent('Return / exchange request for order '+o.id)}">Request return / exchange</a>`:''}</div>`:''}</div>`}).join('')}</div>`;
 }
@@ -353,11 +400,21 @@ function admin(){
 ${(S.coupons||[]).map(c=>`<div class="text-sm flex justify-between items-center gap-2 border-t border-[#3B185F] py-2"><span class="font-mono">${esc(c.id)} · ${esc(c.value)}${c.type=='pct'?'%':' EGP'}${c.used?' · USED':' · unused'}${c.forName?' · for '+esc(c.forName)+' '+esc(c.forCid||''):' · open code'}</span><span>${c.used?'':`<button class="btn2" onclick="copyText('${esc(c.id)}')">Copy</button> `}<button class="btn2 text-red-400" onclick="delCoupon('${esc(c.id)}')">Delete</button></span></div>`).join('')}</div>`:''}
  ${T=='products'?`
 <div class="card p-5 mb-6"><h3 class="cz text-white mb-3" id="pT">Add product</h3><input type="hidden" id="pId"><div class="grid sm:grid-cols-2 gap-3">
-  <input id="pN" class="in" placeholder="Name"><input id="pP" type="number" class="in" placeholder="Price EGP"><input id="pC" class="in" placeholder="Category"><input id="pS" class="in font-mono" placeholder="Zink Print SKU">
+  <input id="pN" class="in" placeholder="Name"><input id="pP" type="number" class="in" placeholder="Price EGP"><input id="pC" class="in" placeholder="Category (include 'Case' for phone cases)"><input id="pS" class="in font-mono" placeholder="Zink Print SKU">
+  <input id="pCol" class="in sm:col-span-2" placeholder="Collection name (optional, e.g. Fairy Collection)">
   <textarea id="pD" class="in sm:col-span-2" rows="2" placeholder="Description"></textarea><div class="sm:col-span-2"><label class="lb">Photos (first one is the main photo - you can add up to 6)</label><input id="pI" type="file" accept="image/*" multiple class="text-xs" onchange="pickImgs(event)"><div id="pImgs" class="flex flex-wrap gap-3 mt-3">${pImgsHtml()}</div></div><button class="btn" onclick="saveProd()">Save product</button></div></div>
- <div class="card p-5 mb-6 overflow-x-auto"><h3 class="cz text-white mb-3">Products</h3><table class="w-full text-sm">${S.products.map(p=>`<tr class="border-t border-[#3B185F]"><td class="py-2">${im(p.image,'w-10 h-10 rounded object-cover')}</td><td>${esc(p.name)}</td><td class="text-pink-400">${p.price}</td><td class="font-mono text-xs">${esc(p.zinkSKU)}</td><td class="text-right"><button class="btn2" onclick="editProd('${p.id}')">Edit</button> <button class="btn2 text-red-400" onclick="delProd('${p.id}')">Delete</button></td></tr>`).join('')}</table></div>
-<div class="card p-5 mb-6"><h3 class="cz text-white mb-3">Bundles</h3><div class="grid sm:grid-cols-2 gap-3"><input id="bN" class="in" placeholder="Bundle name"><input id="bP" type="number" class="in" placeholder="Bundle price EGP"><textarea id="bD" class="in sm:col-span-2" rows="2" placeholder="Description"></textarea>
- <div class="sm:col-span-2 flex flex-wrap gap-3">${S.products.filter(p=>!(p.items&&p.items.length)).map(p=>`<label class="text-xs flex gap-1"><input type="checkbox" class="bc" value="${p.id}">${esc(p.name)}</label>`).join('')}</div><input id="bI" type="file" accept="image/*" multiple class="text-xs"><button class="btn" onclick="saveBundle()">Save bundle</button></div></div>`:''}
+ <div class="card p-5 mb-6 overflow-x-auto"><h3 class="cz text-white mb-3">Products</h3><table class="w-full text-sm">${S.products.map(p=>`<tr class="border-t border-[#3B185F]"><td class="py-2">${im(p.image,'w-10 h-10 rounded object-cover')}</td><td>${esc(p.name)}${p.customBundle?' <span class="text-[10px] text-pink-400">[Custom Bundle]</span>':''}</td><td class="text-pink-400">${p.customBundle?'Sum - 50':p.price}</td><td class="font-mono text-xs">${esc(p.zinkSKU||p.collection||'')}</td><td class="text-right"><button class="btn2" onclick="editProd('${p.id}')">Edit</button> <button class="btn2 text-red-400" onclick="delProd('${p.id}')">Delete</button></td></tr>`).join('')}</table></div>
+<div class="card p-5 mb-6"><h3 class="cz text-white mb-1">Bundles &amp; Customizable Collections</h3>
+ <p class="text-xs text-gray-400 mb-3">Create a fixed bundle with a set price, OR a <b>Customizable Collection Bundle</b> where you choose which items belong to the collection and customers pick what they want (including phone model if a phone case is picked). Price automatically equals <b>sum of chosen items − EGP ${BUNDLE_DISCOUNT}</b>.</p>
+ <div class="grid sm:grid-cols-2 gap-3">
+  <input id="bN" class="in" placeholder="Bundle title (e.g. Build Your Fairy Bundle)">
+  <input id="bCol" class="in" placeholder="Collection name (e.g. Fairy Collection)">
+  <label class="text-xs flex items-center gap-2 sm:col-span-2 cursor-pointer text-pink-300"><input type="checkbox" id="bCustom" checked onchange="$('bP').disabled=this.checked;$('bP').placeholder=this.checked?'Auto: Sum of chosen items − EGP ${BUNDLE_DISCOUNT}':'Fixed bundle price EGP';$('bMinBox').classList.toggle('hidden',!this.checked)"> Customizable bundle (customer picks items from your checked list below; price = sum − EGP ${BUNDLE_DISCOUNT})</label>
+  <input id="bP" type="number" class="in" disabled placeholder="Auto: Sum of chosen items − EGP ${BUNDLE_DISCOUNT}">
+  <div id="bMinBox"><input id="bMin" type="number" min="2" value="2" class="in" placeholder="Minimum items customer must pick (default 2)"></div>
+  <textarea id="bD" class="in sm:col-span-2" rows="2" placeholder="Description"></textarea>
+  <div class="sm:col-span-2"><label class="lb">Tick the products allowed in this bundle / collection:</label><div class="flex flex-wrap gap-3 mt-1">${S.products.filter(p=>!(p.items&&p.items.length)).map(p=>`<label class="text-xs flex items-center gap-1.5 bg-black/40 px-2.5 py-1.5 rounded-lg border border-[#3B185F]"><input type="checkbox" class="bc" value="${p.id}">${esc(p.name)} <span class="text-pink-400">(EGP ${p.price})</span></label>`).join('')}</div></div>
+  <input id="bI" type="file" accept="image/*" multiple class="text-xs"><button class="btn" onclick="saveBundle()">Save bundle</button></div></div>`:''}
  ${T=='settings'?`<div class="grid md:grid-cols-2 gap-6 mb-6">
  <div class="card p-5 space-y-2"><h3 class="cz text-white">Brand logo</h3><div class="flex items-center gap-4">${im(S.site.logoUrl,'w-16 h-16 rounded-full object-cover border border-pink-500')}<input type="file" accept="image/*" class="text-xs" onchange="setSite(event,'logoUrl','site')"></div><p class="text-xs text-gray-500">Saved online - visible to every visitor.</p></div>
  </div>
@@ -408,7 +465,7 @@ function orderCard(o){
    <div class="space-y-1"><h4 class="cz text-pink-400 text-xs tracking-widest mb-1">ITEMS</h4>
     ${o.items.map(i=>`<div class="border-b border-[#3B185F] pb-1 select-text"><b class="text-white">${esc(i.name)}</b>${i.size?` <span class="text-pink-300">(${esc(i.size)})</span>`:''}<div class="text-xs text-gray-400">EGP ${esc(i.price)}${i.sku?' · SKU '+esc(i.sku):''}</div></div>`).join('')}</div>
    <div class="space-y-1"><h4 class="cz text-pink-400 text-xs tracking-widest mb-1">PAYMENT (INSTAPAY)</h4>
-    ${lbl('Items','EGP '+(+o.total-(+o.shipping||0)+(+o.discount||0)).toLocaleString())}${o.coupon?lbl('Coupon',esc(o.coupon)+' · -EGP '+(+o.discount||0)):''}${lbl('Delivery','EGP '+(+o.shipping||0))}${lbl('Total paid','<b class="text-pink-400 text-base">EGP '+(+o.total).toLocaleString()+'</b>')}${lbl('Refund to',esc(o.payerInstapay||'-'))}
+    ${lbl('Items','EGP '+(+o.total-(+o.shipping||0)-(+o.openFee||0)+(+o.discount||0)).toLocaleString())}${o.coupon?lbl('Coupon',esc(o.coupon)+' · -EGP '+(+o.discount||0)):''}${+o.openFee?lbl('Open package','<b class="text-pink-300">+EGP '+o.openFee+' (ALLOW OPEN)</b>'):''}${lbl('Delivery','EGP '+(+o.shipping||0))}${lbl('Total paid','<b class="text-pink-400 text-base">EGP '+(+o.total).toLocaleString()+'</b>')}${lbl('Refund to',esc(o.payerInstapay||'-'))}
     ${bad?`<p class="text-xs text-red-400">⚠ differs from current prices + delivery (EGP ${e+shipFor(e,c.governorate)}) - double-check</p>`:''}${dup?'<p class="text-xs text-red-400">⚠ this exact screenshot was used on another order</p>':''}
     ${o.receipt?`<img src="${esc(o.receipt)}" alt="receipt" class="max-h-44 rounded-lg cursor-pointer border border-[#3B185F] mt-2" onclick="showReceipt('${o.id}')">`:''}</div>
   </div>
@@ -441,7 +498,65 @@ async function setPw(id){const u=S.users.find(x=>x.id==id);if(!u)return;
 function copyUser(id){const u=S.users.find(x=>x.id==id);if(!u)return;navigator.clipboard.writeText(['Customer ID: '+(u.cid||'-'),'Name: '+u.name,'Email: '+u.email,'Phone: '+u.phone,'Alt phone: '+u.phone2,'Address: '+[u.governorate,u.city,u.address].filter(Boolean).join(', ')].join('\n')).then(()=>toast('Copied'))}
 
 /* ===== actions ===== */
-function addCart(id,sz){if(!needOpen())return;const p=S.products.find(x=>x.id==id),v=noSize(p)?'':(sz||$('s_'+id).value);if(isCase(p)&&!MODELS.includes(v))return toast('Please choose your phone model from the list','e');S.cart.push({pid:id,name:p.name,price:+p.price,size:v,sku:skuOf(p),image:p.image,k:Math.random()});save();render();toast('Added to your bag ✓ · تمت الإضافة إلى الحقيبة')}
+function addCart(id,sz){
+ if(!needOpen())return;
+ const p=S.products.find(x=>x.id==id);
+ if(isCustomBundle(p)){openP(id);return}
+ const v=noSize(p)?'':(sz!==undefined?sz:$('s_'+id).value);
+ if(isCase(p)&&(!v||!MODELS.includes(v)))return toast('Please choose your phone model from the dropdown','e');
+ S.cart.push({pid:id,name:p.name,price:+p.price,size:v,sku:skuOf(p),image:p.image,k:Math.random()});
+ save();render();toast('Added to your bag ✓ · تمت الإضافة إلى الحقيبة');
+}
+
+function addCustomBundle(id){
+ if(!needOpen())return;
+ const b=S.products.find(x=>x.id==id);if(!b)return;
+ const checked=[...document.querySelectorAll('.cb_pick:checked')].map(c=>c.value);
+ const minN=Math.max(2,+b.minItems||2);
+ if(checked.length<minN)return toast('Please choose at least '+minN+' items for this bundle','e');
+ const picked=[],skus=[],details=[];
+ let rawSum=0;
+ for(const pid of checked){
+  const item=S.products.find(x=>x.id==pid);if(!item)continue;
+  let opt='';
+  if(isCase(item)){
+   opt=($('cb_opt_'+pid)||{}).value||'';
+   if(!opt||!MODELS.includes(opt))return toast('Please select your phone model for '+item.name,'e');
+  }else if(isCloth(item)){
+   opt=($('cb_opt_'+pid)||{}).value||'M';
+  }
+  rawSum+=+item.price;
+  picked.push(item.name+(opt?' ['+opt+']':''));
+  if(item.zinkSKU)skus.push(item.zinkSKU+(opt?' ('+opt+')':''));
+  details.push(item.name+(opt?' ('+opt+')':''));
+ }
+ const finalPrice=Math.max(0,rawSum-BUNDLE_DISCOUNT);
+ S.cart.push({
+  pid:id,
+  name:b.name+(b.collection?' · '+b.collection:''),
+  price:finalPrice,
+  customPrice:true,
+  size:details.join(' + '),
+  sku:skus.join(' + '),
+  image:b.image,
+  k:Math.random()
+ });
+ save();$('pm').classList.add('hidden');render();toast('Custom bundle added to your bag ✓');
+}
+
+function updBundleBuilder(id){
+ const b=S.products.find(x=>x.id==id);if(!b)return;
+ const checked=[...document.querySelectorAll('.cb_pick:checked')].map(c=>c.value);
+ (b.items||[]).forEach(pid=>{
+  const wrap=$('cb_wrap_'+pid);
+  if(wrap)wrap.classList.toggle('hidden',!checked.includes(pid));
+ });
+ const rawSum=checked.reduce((t,pid)=>{const q=S.products.find(x=>x.id==pid);return t+(q?+q.price:0)},0);
+ const finalP=Math.max(0,rawSum-BUNDLE_DISCOUNT);
+ const el=$('cb_total');
+ if(el)el.innerHTML=checked.length?`<span class="text-gray-400 line-through text-sm mr-2">EGP ${rawSum.toLocaleString()}</span><span class="text-pink-400 font-bold text-xl">EGP ${finalP.toLocaleString()}</span> <span class="text-xs text-green-400">(Saved EGP ${Math.min(rawSum,BUNDLE_DISCOUNT)})</span>`:'Select items above';
+}
+
 function cartOpen(){S.bagSeen=true;try{localStorage.setItem('bah_bagseen','1')}catch(e){}const t=S.cart.reduce((a,i)=>a+i.price,0);
  $('cartBox').innerHTML=`<div class="flex justify-between mb-4"><h3 class="cz g text-xl">YOUR BAG</h3><button onclick="$('cart').classList.add('hidden')">✕</button></div>
  ${S.cart.map(i=>`<div class="flex items-center gap-3 py-3 border-t border-[#3B185F]">${im(i.image,'w-14 h-14 rounded object-cover')}<div class="flex-1 text-sm"><b>${esc(i.name)}</b><div class="text-xs text-gray-400">${i.size?esc(i.size)+' · ':''}EGP ${esc(i.price)}</div></div><button onclick="S.cart=S.cart.filter(x=>x.k!=${+i.k});save();cartOpen();render()">🗑</button></div>`).join('')||'<p class="text-gray-500 text-sm">Your bag is empty.</p>'}
@@ -487,16 +602,15 @@ async function placeOrder(){
   const cid=await ensureCid(),hash=await sha256(S.receipt);
   const customer={name:v('cN'),phone:v('cP'),phone2:v('cP2'),governorate:c.g,city:v('cC'),district:v('cC'),address:v('cA'),email:S.user.email};
   const ts=firebase.firestore.FieldValue.serverTimestamp(),ref=db.collection('orders').doc(),lim=db.doc('orderLimits/'+S.user.uid),code=S.coupon?S.coupon.code:null;
-  /* ONE atomic step: burn the coupon + start the cool-down + create the order. If any part is refused, nothing is saved. */
   await db.runTransaction(async t=>{
    let cref=null;
    if(code){cref=db.doc('coupons/'+code);const d=await t.get(cref);if(!d.exists||d.data().used||d.data().active===false)throw new Error('This coupon was already used')}
    if(cref)t.update(cref,{used:true,usedBy:S.user.uid});
    t.set(lim,{at:ts});
-   t.set(ref,{uid:S.user.uid,cid,customer,method:'instapay',status:'pending',total:c.t,shipping:c.sh,payerInstapay:ip,coupon:code,discount:c.d,items:S.cart.map(i=>({pid:i.pid,name:i.name,size:i.size,price:i.price,sku:i.sku||''})),receipt:S.receipt,receiptHash:hash,createdAt:ts});
+   t.set(ref,{uid:S.user.uid,cid,customer,method:'instapay',status:'pending',total:c.t,shipping:c.sh,openFee:c.of,payerInstapay:ip,coupon:code,discount:c.d,items:S.cart.map(i=>({pid:i.pid,name:i.name,size:i.size,price:i.price,sku:i.sku||''})),receipt:S.receipt,receiptHash:hash,createdAt:ts});
   });
-  sendMail({title:'New order - EGP '+c.t,name:customer.name,email:S.user.email,time:new Date().toLocaleString('en-GB',{timeZone:'Africa/Cairo',hour12:false}),message:'Order '+ref.id+' | Customer ID '+cid+' | Phones: '+customer.phone+' / '+customer.phone2+' | Address: '+customer.governorate+', '+customer.city+', '+customer.address+' | Items: '+S.cart.map(i=>i.name+szt(i.size)).join(', ')+' | Delivery: EGP '+c.sh+' | Paid by InstaPay: EGP '+c.t+' | Customer InstaPay: '+ip}).then(r=>{if(!r.ok)console.error('EmailJS failed:',r.msg)});
-  S.cart=[];S.coupon=null;S.agreed=false;S.receipt=null;S.form={};save();toast('Order placed - we will check your payment and contact you');go('orders');
+  sendMail({title:'New order - EGP '+c.t,name:customer.name,email:S.user.email,time:new Date().toLocaleString('en-GB',{timeZone:'Africa/Cairo',hour12:false}),message:'Order '+ref.id+' | Customer ID '+cid+' | Phones: '+customer.phone+' / '+customer.phone2+' | Address: '+customer.governorate+', '+customer.city+', '+customer.address+' | Items: '+S.cart.map(i=>i.name+szt(i.size)).join(', ')+' | Open package: '+(c.of?'YES (+EGP '+c.of+')':'No')+' | Delivery: EGP '+c.sh+' | Paid by InstaPay: EGP '+c.t+' | Customer InstaPay: '+ip}).then(r=>{if(!r.ok)console.error('EmailJS failed:',r.msg)});
+  S.cart=[];S.coupon=null;S.agreed=false;S.openPkg=false;S.receipt=null;S.form={};save();toast('Order placed - we will check your payment and contact you');go('orders');
  }catch(x){toast(x.code=='permission-denied'?'We could not place this order. If the store is closed, or you ordered in the last 10 minutes, please wait a little, or contact us.':x.message,'e');if($('cB'))$('cB').disabled=false}
 }
 async function sendMail(p){
@@ -531,15 +645,16 @@ async function saveProd(){
  const id=$('pId').value,old=S.products.find(p=>p.id==id);
  try{
   const imgs=[...(S.pImgs||[])];
-  const d={name:$('pN').value.trim(),price:+$('pP').value,category:$('pC').value.trim(),zinkSKU:$('pS').value.trim(),description:$('pD').value.trim(),image:imgs[0]||'',images:imgs};
-  if(old&&old.items&&old.items.length)d.items=old.items;
-  if(!d.name||!d.price||(!d.zinkSKU&&!d.items))return toast('Name, price and SKU are required','e');
+  const d={name:$('pN').value.trim(),price:+$('pP').value,category:$('pC').value.trim(),collection:$('pCol').value.trim(),zinkSKU:$('pS').value.trim(),description:$('pD').value.trim(),image:imgs[0]||'',images:imgs};
+  if(old&&old.items&&old.items.length){d.items=old.items;d.customBundle=!!old.customBundle;d.minItems=old.minItems||2}
+  if(!d.name||(!d.price&&!d.customBundle)||(!d.zinkSKU&&!d.items))return toast('Name, price and SKU are required','e');
   if(imgs.join('').length>850000)return toast('The photos are too big together - remove one or two','e');
   id?await db.doc('products/'+id).set(d):await db.collection('products').add(d);
-  S.pImgs=[];toast('Product saved')
+  $('pId').value='';$('pN').value='';$('pP').value='';$('pC').value='';$('pCol').value='';$('pS').value='';$('pD').value='';$('pT').textContent='Add product';
+  S.pImgs=[];drawPImgs();toast('Product saved')
  }catch(x){toast(x.message,'e')}
 }
-function editProd(id){const p=S.products.find(x=>x.id==id);$('pId').value=id;$('pN').value=p.name;$('pP').value=p.price;$('pC').value=p.category;$('pS').value=p.zinkSKU;$('pD').value=p.description;$('pT').textContent='Edit product';S.pImgs=[...imgsOf(p)];drawPImgs();scrollTo(0,300)}
+function editProd(id){const p=S.products.find(x=>x.id==id);$('pId').value=id;$('pN').value=p.name;$('pP').value=p.price||0;$('pC').value=p.category||'';$('pCol').value=p.collection||'';$('pS').value=p.zinkSKU||'';$('pD').value=p.description||'';$('pT').textContent='Edit product';S.pImgs=[...imgsOf(p)];drawPImgs();scrollTo(0,300)}
 async function delProd(id){if(confirm('Delete this product?'))await db.doc('products/'+id).delete()}
 async function setStatus(id,v){try{await db.doc('orders/'+id).update({status:v});toast('Updated')}catch(x){toast(x.message,'e')}}
 
@@ -555,16 +670,98 @@ function account(){const p=S.profile||{};return `<h1 class="cz text-3xl g mb-6">
 async function saveAcc(){const d={name:$('uN').value.trim(),phone:$('uP').value.trim(),phone2:$('uP2').value.trim(),governorate:$('uG').value,city:$('uC').value.trim(),address:$('uA').value.trim()};if(!okPh(d.phone)||!okPh(d.phone2)||ph(d.phone)==ph(d.phone2))return toast('Enter two different valid phone numbers (main and alternative)','e');try{await db.doc('users/'+S.user.uid).set(d,{merge:true});S.profile={...S.profile,...d};toast('Saved')}catch(x){toast(x.message,'e')}}
 async function changePw(){const p=prompt('New password (6+ characters):');if(p===null)return;if(p.length<6)return toast('The password must be at least 6 characters','e');try{await auth.currentUser.updatePassword(p);toast('Password changed')}catch(x){toast(x.code=='auth/requires-recent-login'?'For safety, sign out, sign in again, then change your password':x.message,'e')}}
 async function delAcc(){if(!confirm('Delete your account permanently? This cannot be undone.'))return;try{await db.doc('users/'+S.user.uid).delete();await auth.currentUser.delete();toast('Account deleted')}catch(x){toast(x.code=='auth/requires-recent-login'?'For safety, sign out, sign in again, then delete':x.message,'e')}}
-async function rate(id,n){try{await db.doc('ratings/'+id+'_'+S.user.uid).set({pid:id,stars:n,uid:S.user.uid});toast('Thanks for rating!');openP(id)}catch(x){toast(x.message,'e')}}
+
+/* ===== Star Rating + Written Comment ===== */
+function setStarPick(n){
+ window._starPick=n;
+ [1,2,3,4,5].forEach(k=>{const b=$('st_'+k);if(b)b.textContent=k<=n?'★':'☆'});
+}
+async function submitReview(id){
+ const stars=window._starPick||myRate(id);
+ if(!stars||stars<1||stars>5)return toast('Please choose 1 to 5 stars first','e');
+ const comment=($('revTxt')?$('revTxt').value.trim():'').slice(0,600);
+ const fullName=(S.profile&&S.profile.name)||'Customer';
+ const shortName=fullName.split(/\s+/)[0];
+ try{
+  await db.doc('ratings/'+id+'_'+S.user.uid).set({
+   pid:id,stars,comment,name:shortName,uid:S.user.uid,updatedAt:Date.now()
+  });
+  toast('Review saved! Thank you ★');
+  openP(id);
+ }catch(x){toast(x.message,'e')}
+}
+async function delReview(rid,pid){
+ if(!confirm('Delete this customer review?'))return;
+ try{await db.doc('ratings/'+rid).delete();toast('Review deleted');openP(pid)}catch(x){toast(x.message,'e')}
+}
+
 function showM(h){$('pmb').innerHTML='<button class="absolute top-3 right-4" onclick="$(\'pm\').classList.add(\'hidden\')">✕</button>'+h;$('pm').classList.remove('hidden')}
-function tilt(e,el){const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=`perspective(800px) rotateY(${x*14}deg) rotateX(${-y*14}deg) scale(1.03)`}
 const imgsOf=p=>p.images&&p.images.length?p.images:(p.image?[p.image]:[]);
 function descHtml(s){let o='',ul=false;for(const raw of String(s||'').split(/\r?\n/)){const t=raw.trim();if(!t)continue;const m=t.match(/^[-\u2022*]\s*(.*)$/);if(m){if(!ul){o+='<ul>';ul=true}o+=`<li dir="auto">${esc(m[1])}</li>`}else{if(ul){o+='</ul>';ul=false}o+=`<p dir="auto">${esc(t)}</p>`}}if(ul)o+='</ul>';return `<div class="desc">${o}</div>`}
 function gGo(i){const g=window._g;if(!g)return;const n=g.L.length;g.i=(i+n)%n;const m=$('gm');if(m)m.src=g.L[g.i];const c=$('gc');if(c)c.textContent=(g.i+1)+' / '+n;document.querySelectorAll('.gth img').forEach((e,k)=>e.classList.toggle('on',k==g.i))}
 function gTs(e){window._gx=e.changedTouches[0].clientX}
 function gTe(e){const d=e.changedTouches[0].clientX-(window._gx||0);if(Math.abs(d)>40)gGo(window._g.i+(d<0?1:-1))}
 function gal(p){const L=imgsOf(p);window._g={L,i:0};const many=L.length>1;return `<div><div class="gmain" ${many?'ontouchstart="gTs(event)" ontouchend="gTe(event)"':''}><img id="gm" src="${esc(L[0]||FALL)}" class="w-full rounded-xl" onerror="bad(this)">${many?`<button type="button" class="garr" style="left:.5rem" onclick="gGo(window._g.i-1)" aria-label="Previous photo">\u2039</button><button type="button" class="garr" style="right:.5rem" onclick="gGo(window._g.i+1)" aria-label="Next photo">\u203a</button><span id="gc" class="gcount">1 / ${L.length}</span>`:''}</div>${many?`<div class="gth">${L.map((s,k)=>`<img src="${esc(s)}" class="${k?'':'on'}" onclick="gGo(${k})" onerror="bad(this)">`).join('')}</div>`:''}</div>`}
-function openP(id){const p=S.products.find(x=>x.id==id);if(!p)return;showM(`<div class="grid md:grid-cols-2 gap-6 items-start">${gal(p)}<div class="space-y-4"><h2 class="cz text-2xl text-white leading-snug">${esc(p.name)}</h2><p class="cz text-pink-400 text-xl">EGP ${(+p.price).toLocaleString()}</p>${descHtml(p.description)}${rt(p.id)}${canRate(p.id)?`<div class="text-xs text-gray-400">Rate this product: ${[1,2,3,4,5].map(n=>`<button class="text-2xl text-pink-400" onclick="rate('${p.id}',${n})">${n<=myRate(p.id)?'\u2605':'\u2606'}</button>`).join('')}</div>`:''}${p.items&&p.items.length?`<p class="text-sm text-gray-400">Includes: ${p.items.map(i=>esc((S.products.find(x=>x.id==i)||{}).name)).join(', ')}</p>`:''}${pick(p,'ps')}<button class="btn w-full py-3" onclick="addCart('${p.id}'${noSize(p)?'':`,$('ps').value`});$('pm').classList.add('hidden')">Add to bag</button></div></div>`)}
+
+function openP(id){
+ const p=S.products.find(x=>x.id==id);if(!p)return;
+ const revs=(S.ratings||[]).filter(x=>x.pid==id);
+ const curStars=myRate(id);
+ window._starPick=curStars||5;
+ const cb=isCustomBundle(p);
+
+ let buyArea='';
+ if(cb){
+  const pool=(p.items||[]).map(i=>S.products.find(x=>x.id==i)).filter(Boolean);
+  const minN=Math.max(2,+p.minItems||2);
+  buyArea=`
+   <div class="p-4 rounded-xl bg-black/40 border border-[#3B185F] space-y-3">
+    <div class="text-xs text-pink-300 font-semibold">Build your ${esc(p.collection||'Collection')} bundle · Pick at least ${minN} items (Total − EGP ${BUNDLE_DISCOUNT})</div>
+    <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+     ${pool.map(item=>`
+      <div class="p-2.5 rounded-lg bg-[#1A0B2E] border border-[#3B185F]">
+       <label class="flex items-center justify-between gap-2 text-xs cursor-pointer">
+        <span class="flex items-center gap-2"><input type="checkbox" class="cb_pick accent-pink-500" value="${item.id}" onchange="updBundleBuilder('${p.id}')"><b class="text-white">${esc(item.name)}</b></span>
+        <span class="text-pink-400">EGP ${item.price}</span>
+       </label>
+       <div id="cb_wrap_${item.id}" class="hidden mt-2 pl-5">
+        ${isCase(item)?`<select id="cb_opt_${item.id}" class="in !py-1.5 text-xs">${modelOpts()}</select>`:isCloth(item)?`<select id="cb_opt_${item.id}" class="in !py-1.5 text-xs">${['S','M','L','XL'].map(z=>`<option>${z}</option>`).join('')}</select>`:''}
+       </div>
+      </div>`).join('')}
+    </div>
+    <div id="cb_total" class="text-sm pt-1">Select items above</div>
+    <button class="btn w-full py-3" onclick="addCustomBundle('${p.id}')">Add custom bundle to bag</button>
+   </div>`;
+ }else{
+  buyArea=`
+   <p class="cz text-pink-400 text-xl">EGP ${(+p.price).toLocaleString()}</p>
+   ${p.items&&p.items.length?`<p class="text-sm text-gray-400">Includes: ${p.items.map(i=>esc((S.products.find(x=>x.id==i)||{}).name)).join(', ')}</p>`:''}
+   ${pick(p,'ps')}
+   <button class="btn w-full py-3" onclick="addCart('${p.id}'${noSize(p)?'':`,$('ps').value`});$('pm').classList.add('hidden')">Add to bag</button>`;
+ }
+
+ const reviewBox=canRate(p.id)?`
+  <div class="p-4 rounded-xl bg-black/40 border border-[#3B185F] space-y-2">
+   <div class="text-xs text-pink-300 font-semibold">Rate &amp; review this product (5 stars)</div>
+   <div class="flex gap-1">${[1,2,3,4,5].map(n=>`<button type="button" id="st_${n}" class="text-2xl text-pink-400" onclick="setStarPick(${n})">${n<=(curStars||5)?'★':'☆'}</button>`).join('')}</div>
+   <textarea id="revTxt" rows="2" maxlength="600" class="in text-xs" placeholder="Write your comment about this product...">${esc(myReview(p.id).comment||'')}</textarea>
+   <button type="button" class="btn2 text-pink-300" onclick="submitReview('${p.id}')">Submit review</button>
+  </div>`:'';
+
+ const reviewsList=revs.length?`
+  <div class="border-t border-[#3B185F] pt-3 space-y-2">
+   <div class="text-xs uppercase tracking-widest text-gray-400">Customer Reviews (${revs.length})</div>
+   <div class="space-y-2 max-h-48 overflow-y-auto">
+    ${revs.map(r=>`<div class="p-2.5 rounded-lg bg-black/30 border border-[#3B185F]/70 text-xs">
+     <div class="flex justify-between items-center"><span class="text-pink-400">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)} <b class="text-white ml-1">${esc(r.name||'Verified Buyer')}</b></span>${S.admin&&r.id?`<button class="text-red-400 underline text-[10px]" onclick="delReview('${esc(r.id)}','${p.id}')">Delete</button>`:''}</div>
+     ${r.comment?`<p class="text-gray-300 mt-1 whitespace-pre-wrap">${esc(r.comment)}</p>`:''}
+    </div>`).join('')}
+   </div>
+  </div>`:'';
+
+ showM(`<div class="grid md:grid-cols-2 gap-6 items-start">${gal(p)}<div class="space-y-4"><h2 class="cz text-2xl text-white leading-snug">${esc(p.name)}</h2>${rt(p.id)}${descHtml(p.description)}${buyArea}${reviewBox}${reviewsList}</div></div>`);
+}
+
 async function applyCoupon(){const c=$('cc').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'');if(!c)return;try{const d=await db.doc('coupons/'+c).get();if(!d.exists||d.data().active===false||d.data().used)return toast('This coupon is invalid or already used','e');const x=d.data();if(x.forUid&&x.forUid!=S.user.uid)return toast('This coupon was sent to another customer','e');if(x.expiresAt&&x.expiresAt.toMillis&&x.expiresAt.toMillis()<Date.now())return toast('This coupon has expired','e');S.coupon={code:c,...x};S.wantCoupon=null;toast('Coupon applied');render()}catch(x){console.error(x);toast('Could not check this coupon: '+x.message,'e')}}
 async function makeCoupon(type,val,target){
  const gen=()=>'BAH-'+[...crypto.getRandomValues(new Uint8Array(8))].map(n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');
@@ -592,7 +789,29 @@ function couponDlg(id){const u=S.users.find(x=>x.id==id);if(!u)return;showM(`<h3
 async function sendCoupon(id){const u=S.users.find(x=>x.id==id),val=+$('dV').value,type=$('dT').value;if(!u)return;if(!val||val<1)return toast('Enter the discount value','e');if(type=='pct'&&val>100)return toast('Percent must be between 1 and 100','e');try{const c=await makeCoupon(type,val,{forUid:u.id,forName:u.name||'',forCid:u.cid||''});$('pm').classList.add('hidden');toast('Coupon '+c+' sent to '+(u.name||u.email))}catch(x){toast(x.message,'e')}}
 async function delCoupon(c){if(confirm('Delete coupon?'))await db.doc('coupons/'+c).delete()}
 async function saveSite(){const u=$('sVid').value.trim(),m=u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);try{await db.doc('settings/site').set({about:$('sAbout').value,insta:$('sInsta').value.trim(),yt:$('sYt').value.trim(),tt:$('sTt').value.trim(),notes:$('sNotes').value,wa:$('sWa').value.replace(/\D/g,''),legal:$('sLegal').value,maxOrder:+$('sMax').value||0,ejsService:$('sE1').value.trim(),ejsTemplate:$('sE2').value.trim(),ejsKey:$('sE3').value.trim(),video:{id:m?m[1]:'',url:u,start:+$('sVs').value||0,end:+$('sVe').value||0}},{merge:true});toast('Saved')}catch(x){toast(x.message,'e')}}
-async function saveBundle(){const fs=[...$('bI').files].slice(0,6),items=[...document.querySelectorAll('.bc:checked')].map(c=>c.value);if(!$('bN').value.trim()||!+$('bP').value||items.length<2)return toast('Name, price and at least 2 products needed','e');try{await db.collection('products').add({name:$('bN').value.trim(),price:+$('bP').value,category:'Bundle',description:$('bD').value.trim(),zinkSKU:'',items,image:'',...await (async()=>{const L=[];for(const f of fs)L.push(await up(f,'p',700));return{image:L[0]||'',images:L}})()});toast('Bundle saved')}catch(x){toast(x.message,'e')}}
+
+async function saveBundle(){
+ const fs=[...$('bI').files].slice(0,6),items=[...document.querySelectorAll('.bc:checked')].map(c=>c.value);
+ const custom=$('bCustom').checked,price=+$('bP').value,minItems=Math.max(2,+$('bMin').value||2);
+ if(!$('bN').value.trim()||(!custom&&!price)||items.length<2)return toast('Name, price (or customizable mode), and at least 2 products needed','e');
+ try{
+  await db.collection('products').add({
+   name:$('bN').value.trim(),
+   collection:$('bCol').value.trim(),
+   price:custom?0:price,
+   customBundle:custom,
+   minItems,
+   category:'Bundle',
+   description:$('bD').value.trim(),
+   zinkSKU:'',
+   items,
+   image:'',
+   ...await (async()=>{const L=[];for(const f of fs)L.push(await up(f,'p',700));return{image:L[0]||'',images:L}})()
+  });
+  toast('Bundle saved');
+ }catch(x){toast(x.message,'e')}
+}
+
 async function saveGovs(){const g=[...document.querySelectorAll('.gv:checked')].map(c=>c.value);try{await db.doc('settings/site').set({govs:g},{merge:true});toast('Saved')}catch(x){toast(x.message,'e')}}
 function copyAddr(id){const o=S.allOrders.find(x=>x.id==id),c=o.customer;navigator.clipboard.writeText(c.name+'\n'+c.phone+'\n'+c.governorate+', '+c.city+', '+c.address).then(()=>toast('Copied'))}
 async function secDone(){try{await db.doc('settings/site').set({secDone:Date.now()},{merge:true});toast('Saved')}catch(x){toast(x.message,'e')}}
@@ -617,6 +836,7 @@ function showTerms(){showM('<h3 class="cz g text-xl mb-3">Terms &amp; policies</
 function copyOrder(id){const o=S.allOrders.find(x=>x.id==id),c=o.customer;
  const L=['Order '+o.id,'Name: '+c.name,'Phone: '+c.phone,'Alt phone: '+c.phone2,'Address: '+c.governorate+', '+c.city+', '+c.address,'','Items:',...o.items.map(i=>'- '+i.name+(i.size?' ('+i.size+')':'')+(i.sku?' | SKU '+i.sku:'')+' | EGP '+i.price)];
  if(o.coupon)L.push('Coupon '+o.coupon+': -EGP '+(o.discount||0));
+ if(+o.openFee)L.push('Open package at delivery: +EGP '+o.openFee+' (ALLOW OPEN)');
  L.push('','Delivery: EGP '+(o.shipping||0),'Paid by InstaPay: EGP '+o.total,'Customer InstaPay: '+(o.payerInstapay||'-'),'Customer ID: '+(o.cid||'-'));
  navigator.clipboard.writeText(L.join('\n')).then(()=>toast('Order copied'))}
 function policyGate(){
@@ -637,6 +857,5 @@ function policyGate(){
  <button class="btn w-full py-3 mt-5" onclick="agreePolicy()">Agree · أوافق</button>`)}
 function agreePolicy(){S.agreed=true;$('pm').classList.add('hidden');go('checkout')}
 
-$('mdl').innerHTML=MODELS.map(m=>`<option value="${esc(m)}">`).join('');
 render();setInterval(renderBar,30000);
 </script></body></html>
