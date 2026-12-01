@@ -1,4 +1,4 @@
-\<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="strict-origin-when-cross-origin">
 <title>By A Hand</title>
 <script src="https://cdn.tailwindcss.com"></script>
@@ -23,6 +23,13 @@ select.in option{background:#1A0B2E;color:#F3E8FF}
 .hidden{display:none}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}.bag-arrow{animation:bob 1s ease-in-out infinite}
 .fcb{width:3rem;height:3rem;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;color:#fff;box-shadow:0 8px 20px #0008}
+
+/* ===== PARTIAL 5-STAR RATING DISPLAY ===== */
+.stars-row{display:inline-flex;align-items:center;gap:.3rem;line-height:1;vertical-align:middle}
+.stars-num{font-weight:700;color:#F9A8D4;font-size:.85rem;margin-right:.1rem}
+.star-slot{position:relative;display:inline-block;width:1em;height:1em;font-size:1.05rem;user-select:none}
+.star-base{color:#4C1D78;display:block;line-height:1}
+.star-fill{position:absolute;top:0;left:0;height:100%;overflow:hidden;color:#F97316;white-space:nowrap;display:block;line-height:1}
 
 /* ===== MOBILE POLISH (phones only) ===== */
 html{-webkit-text-size-adjust:100%}
@@ -186,12 +193,20 @@ const isCustomBundle=p=>!!p.customBundle;
 const noSize=p=>!isCase(p)&&!isCloth(p);
 const szt=z=>z?' ('+z+')':'';
 
-/* Strict <select> dropdown for phone models on both mobile & desktop (no free-text typing) */
+/* Strict <select> dropdown for phone models on both mobile & desktop */
 const pick=(p,id)=>noSize(p)?'':isCase(p)?`<select id="${id}" class="in !w-auto !py-2 text-xs" style="min-width:9.5rem">${modelOpts()}</select>`:`<select id="${id}" class="in !w-auto !py-2 text-xs">${['S','M','L','XL'].map(z=>`<option>${z}</option>`).join('')}</select>`;
 
-/* Ratings & Comments */
-const rt=id=>{const a=(S.ratings||[]).filter(x=>x.pid==id);if(!a.length)return '';const m=a.reduce((t,x)=>t+x.stars,0)/a.length,k=Math.round(m);return `<div class="text-pink-400 text-sm">${'★'.repeat(k)}${'☆'.repeat(5-k)} <span class="text-xs text-gray-500">${m.toFixed(1)} (${a.length})</span></div>`};
-const canRate=id=>S.user&&S.orders.some(o=>o.status=='delivered'&&o.items.some(i=>i.pid==id||i.pid==id));
+/* Standard e-commerce 5-star display (always visible, fractional fill + average + count) */
+function starsBar(avg,count,showNum=true){
+ const cl=Math.max(0,Math.min(5,+avg||0));
+ const slots=[1,2,3,4,5].map(i=>{
+  const pct=Math.max(0,Math.min(100,(cl-(i-1))*100));
+  return `<span class="star-slot"><span class="star-base">★</span><span class="star-fill" style="width:${pct.toFixed(1)}%">★</span></span>`;
+ }).join('');
+ return `<span class="stars-row">${showNum?`<span class="stars-num">${cl.toFixed(1)}</span>`:''}${slots}${count!=null?`<span class="text-xs text-gray-500 ml-0.5">(${count})</span>`:''}</span>`;
+}
+const rt=id=>{const a=(S.ratings||[]).filter(x=>x.pid==id);const m=a.length?a.reduce((t,x)=>t+x.stars,0)/a.length:0;return `<div class="mt-1">${starsBar(m,a.length,true)}</div>`};
+const isVerifiedBuyer=id=>!!(S.user&&S.orders.some(o=>o.status=='delivered'&&o.items.some(i=>i.pid==id)));
 const myReview=id=>(S.ratings||[]).find(x=>x.pid==id&&S.user&&x.uid==S.user.uid)||{};
 const myRate=id=>myReview(id).stars||0;
 
@@ -258,7 +273,6 @@ auth.onAuthStateChanged(async u=>{
   S.profile=(await db.doc('users/'+u.uid).get()).data()||S.profile||{};
   if(!S.reg&&S.profile.name){if(!S.profile.cid){try{await claimCid(u.uid)}catch(e){console.error(e)}}db.doc('users/'+u.uid).set({lastLogin:Date.now()},{merge:true}).catch(()=>{})}
   try{S.admin=(await db.doc('admins/'+u.uid).get()).exists}catch(e){}
-  if((u.email||'').toLowerCase()=='byahandproductions@gmail.com')S.admin=true;
   if(S.admin){try{await db.collection('coupons').limit(1).get();S.unlocked=true}catch(e){}}
   startData();
  }else if(['checkout','orders','admin','account'].includes(S.view))S.view='shop';
@@ -514,7 +528,7 @@ function addCustomBundle(id){
  const checked=[...document.querySelectorAll('.cb_pick:checked')].map(c=>c.value);
  const minN=Math.max(2,+b.minItems||2);
  if(checked.length<minN)return toast('Please choose at least '+minN+' items for this bundle','e');
- const picked=[],skus=[],details=[];
+ const skus=[],details=[];
  let rawSum=0;
  for(const pid of checked){
   const item=S.products.find(x=>x.id==pid);if(!item)continue;
@@ -526,7 +540,6 @@ function addCustomBundle(id){
    opt=($('cb_opt_'+pid)||{}).value||'M';
   }
   rawSum+=+item.price;
-  picked.push(item.name+(opt?' ['+opt+']':''));
   if(item.zinkSKU)skus.push(item.zinkSKU+(opt?' ('+opt+')':''));
   details.push(item.name+(opt?' ('+opt+')':''));
  }
@@ -671,27 +684,29 @@ async function saveAcc(){const d={name:$('uN').value.trim(),phone:$('uP').value.
 async function changePw(){const p=prompt('New password (6+ characters):');if(p===null)return;if(p.length<6)return toast('The password must be at least 6 characters','e');try{await auth.currentUser.updatePassword(p);toast('Password changed')}catch(x){toast(x.code=='auth/requires-recent-login'?'For safety, sign out, sign in again, then change your password':x.message,'e')}}
 async function delAcc(){if(!confirm('Delete your account permanently? This cannot be undone.'))return;try{await db.doc('users/'+S.user.uid).delete();await auth.currentUser.delete();toast('Account deleted')}catch(x){toast(x.code=='auth/requires-recent-login'?'For safety, sign out, sign in again, then delete':x.message,'e')}}
 
-/* ===== Star Rating + Written Comment ===== */
+/* ===== Standard E-Commerce Star Rating + Written Review ===== */
 function setStarPick(n){
  window._starPick=n;
  [1,2,3,4,5].forEach(k=>{const b=$('st_'+k);if(b)b.textContent=k<=n?'★':'☆'});
 }
 async function submitReview(id){
+ if(!S.user){authOpen('in');return}
  const stars=window._starPick||myRate(id);
  if(!stars||stars<1||stars>5)return toast('Please choose 1 to 5 stars first','e');
  const comment=($('revTxt')?$('revTxt').value.trim():'').slice(0,600);
  const fullName=(S.profile&&S.profile.name)||'Customer';
  const shortName=fullName.split(/\s+/)[0];
+ const verified=isVerifiedBuyer(id);
  try{
   await db.doc('ratings/'+id+'_'+S.user.uid).set({
-   pid:id,stars,comment,name:shortName,uid:S.user.uid,updatedAt:Date.now()
+   pid:id,stars,comment,name:shortName,verified,uid:S.user.uid,updatedAt:Date.now()
   });
-  toast('Review saved! Thank you ★');
+  toast('Review published! Thank you ★');
   openP(id);
  }catch(x){toast(x.message,'e')}
 }
 async function delReview(rid,pid){
- if(!confirm('Delete this customer review?'))return;
+ if(!confirm('Delete this review?'))return;
  try{await db.doc('ratings/'+rid).delete();toast('Review deleted');openP(pid)}catch(x){toast(x.message,'e')}
 }
 
@@ -740,24 +755,31 @@ function openP(id){
    <button class="btn w-full py-3" onclick="addCart('${p.id}'${noSize(p)?'':`,$('ps').value`});$('pm').classList.add('hidden')">Add to bag</button>`;
  }
 
- const reviewBox=canRate(p.id)?`
+ const reviewBox=S.user?`
   <div class="p-4 rounded-xl bg-black/40 border border-[#3B185F] space-y-2">
-   <div class="text-xs text-pink-300 font-semibold">Rate &amp; review this product (5 stars)</div>
-   <div class="flex gap-1">${[1,2,3,4,5].map(n=>`<button type="button" id="st_${n}" class="text-2xl text-pink-400" onclick="setStarPick(${n})">${n<=(curStars||5)?'★':'☆'}</button>`).join('')}</div>
-   <textarea id="revTxt" rows="2" maxlength="600" class="in text-xs" placeholder="Write your comment about this product...">${esc(myReview(p.id).comment||'')}</textarea>
-   <button type="button" class="btn2 text-pink-300" onclick="submitReview('${p.id}')">Submit review</button>
-  </div>`:'';
+   <div class="text-xs text-pink-300 font-semibold">${curStars?'Update your review':'Write a review'} (1–5 stars)</div>
+   <div class="flex gap-1">${[1,2,3,4,5].map(n=>`<button type="button" id="st_${n}" class="text-2xl text-orange-400" onclick="setStarPick(${n})">${n<=(curStars||5)?'★':'☆'}</button>`).join('')}</div>
+   <textarea id="revTxt" rows="2" maxlength="600" class="in text-xs" placeholder="Share your thoughts about this product...">${esc(myReview(p.id).comment||'')}</textarea>
+   <button type="button" class="btn2 text-pink-300" onclick="submitReview('${p.id}')">${curStars?'Update review':'Submit review'}</button>
+  </div>`:`
+  <div class="p-3 rounded-xl bg-black/40 border border-[#3B185F] text-xs text-gray-400 flex justify-between items-center">
+   <span>Want to rate or review this product?</span>
+   <button type="button" class="btn2 text-pink-300" onclick="$('pm').classList.add('hidden');authOpen('in')">Sign in</button>
+  </div>`;
 
- const reviewsList=revs.length?`
+ const reviewsList=`
   <div class="border-t border-[#3B185F] pt-3 space-y-2">
    <div class="text-xs uppercase tracking-widest text-gray-400">Customer Reviews (${revs.length})</div>
-   <div class="space-y-2 max-h-48 overflow-y-auto">
+   ${revs.length?`<div class="space-y-2 max-h-48 overflow-y-auto">
     ${revs.map(r=>`<div class="p-2.5 rounded-lg bg-black/30 border border-[#3B185F]/70 text-xs">
-     <div class="flex justify-between items-center"><span class="text-pink-400">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)} <b class="text-white ml-1">${esc(r.name||'Verified Buyer')}</b></span>${S.admin&&r.id?`<button class="text-red-400 underline text-[10px]" onclick="delReview('${esc(r.id)}','${p.id}')">Delete</button>`:''}</div>
+     <div class="flex justify-between items-center gap-2">
+      <span>${starsBar(r.stars,null,false)} <b class="text-white ml-1">${esc(r.name||'Customer')}</b>${r.verified?' <span class="text-[10px] text-green-400">✓ Verified Buyer</span>':''}</span>
+      ${(S.admin||(S.user&&r.uid==S.user.uid))&&r.id?`<button class="text-red-400 underline text-[10px]" onclick="delReview('${esc(r.id)}','${p.id}')">Delete</button>`:''}
+     </div>
      ${r.comment?`<p class="text-gray-300 mt-1 whitespace-pre-wrap">${esc(r.comment)}</p>`:''}
     </div>`).join('')}
-   </div>
-  </div>`:'';
+   </div>`:'<p class="text-xs text-gray-500">No reviews yet. Be the first to rate this product!</p>'}
+  </div>`;
 
  showM(`<div class="grid md:grid-cols-2 gap-6 items-start">${gal(p)}<div class="space-y-4"><h2 class="cz text-2xl text-white leading-snug">${esc(p.name)}</h2>${rt(p.id)}${descHtml(p.description)}${buyArea}${reviewBox}${reviewsList}</div></div>`);
 }
