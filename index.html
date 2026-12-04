@@ -193,9 +193,9 @@ const isCustomBundle=p=>!!p.customBundle;
 const noSize=p=>!isCase(p)&&!isCloth(p);
 const szt=z=>z?' ('+z+')':'';
 
-/* Admin-only product sort order (older products default to 1, 2, 3...; never shown to customers) */
+/* Admin-only product sort order: #1 = oldest (bottom), higher # = newer (shown first at top); never shown to customers */
 const pRank=(p,idx)=>p.order!=null&&p.order!==''&&!Number.isNaN(+p.order)?+p.order:(idx+1);
-const sortedProds=()=>S.products.map((p,idx)=>({p,idx})).sort((a,b)=>(pRank(a.p,a.idx)-pRank(b.p,b.idx))||(a.idx-b.idx)).map(x=>x.p);
+const sortedProds=()=>S.products.map((p,idx)=>({p,idx})).sort((a,b)=>(pRank(b.p,b.idx)-pRank(a.p,a.idx))||(b.idx-a.idx)).map(x=>x.p);
 const nextOrderNum=()=>S.products.reduce((m,p,idx)=>Math.max(m,pRank(p,idx)),0)+1;
 
 /* Strict <select> dropdown for phone models on both mobile & desktop */
@@ -422,9 +422,9 @@ ${(S.coupons||[]).map(c=>`<div class="text-sm flex justify-between items-center 
 <div class="card p-5 mb-6"><h3 class="cz text-white mb-3" id="pT">Add product</h3><input type="hidden" id="pId"><div class="grid sm:grid-cols-2 gap-3">
   <input id="pN" class="in" placeholder="Name"><input id="pP" type="number" class="in" placeholder="Price EGP"><input id="pC" class="in" placeholder="Category (include 'Case' for phone cases)"><input id="pS" class="in font-mono" placeholder="Zink Print SKU">
   <input id="pCol" class="in" placeholder="Collection name (optional, e.g. Fairy Collection)">
-  <input id="pOrd" type="number" min="1" class="in" placeholder="Admin order # (1 = first, older items = 1, 2...)" value="${nextOrderNum()}">
+  <input id="pOrd" type="number" min="1" class="in" placeholder="Admin order # (#1 = oldest/bottom, higher # = newer/top)" value="${nextOrderNum()}">
   <textarea id="pD" class="in sm:col-span-2" rows="2" placeholder="Description"></textarea><div class="sm:col-span-2"><label class="lb">Photos (first one is the main photo - you can add up to 6)</label><input id="pI" type="file" accept="image/*" multiple class="text-xs" onchange="pickImgs(event)"><div id="pImgs" class="flex flex-wrap gap-3 mt-3">${pImgsHtml()}</div></div><button class="btn" onclick="saveProd()">Save product</button></div></div>
- <div class="card p-5 mb-6 overflow-x-auto"><h3 class="cz text-white mb-3">Products (Admin order # hidden from customers)</h3><table class="w-full text-sm">${ordList.map((p,idx)=>`<tr class="border-t border-[#3B185F]"><td class="py-2 font-mono text-xs text-pink-400">#${pRank(p,idx)}</td><td class="py-2">${im(p.image,'w-10 h-10 rounded object-cover')}</td><td>${esc(p.name)}${p.customBundle?' <span class="text-[10px] text-pink-400">[Custom Bundle]</span>':''}</td><td class="text-pink-400">${p.customBundle?'Sum - 50':p.price}</td><td class="font-mono text-xs">${esc(p.zinkSKU||p.collection||'')}</td><td class="text-right"><button class="btn2" onclick="editProd('${p.id}')">Edit</button> <button class="btn2 text-red-400" onclick="delProd('${p.id}')">Delete</button></td></tr>`).join('')}</table></div>
+ <div class="card p-5 mb-6 overflow-x-auto"><h3 class="cz text-white mb-3">Products (Admin order # hidden from customers · #1 = oldest at bottom)</h3><table class="w-full text-sm">${ordList.map((p,idx)=>`<tr class="border-t border-[#3B185F]"><td class="py-2 font-mono text-xs text-pink-400">#${pRank(p,S.products.length-1-idx)}</td><td class="py-2">${im(p.image,'w-10 h-10 rounded object-cover')}</td><td>${esc(p.name)}${p.customBundle?' <span class="text-[10px] text-pink-400">[Custom Bundle]</span>':''}</td><td class="text-pink-400">${p.customBundle?'Sum - 50':p.price}</td><td class="font-mono text-xs">${esc(p.zinkSKU||p.collection||'')}</td><td class="text-right"><button class="btn2" onclick="editProd('${p.id}')">Edit</button> <button class="btn2 text-red-400" onclick="delProd('${p.id}')">Delete</button></td></tr>`).join('')}</table></div>
 <div class="card p-5 mb-6"><h3 class="cz text-white mb-1">Bundles &amp; Customizable Collections</h3>
  <p class="text-xs text-gray-400 mb-3">Create a fixed bundle with a set price, OR a <b>Customizable Collection Bundle</b> where you choose which items belong to the collection and customers pick what they want (including phone model if a phone case is picked). Price automatically equals <b>sum of chosen items − EGP ${BUNDLE_DISCOUNT}</b>.</p>
  <div class="grid sm:grid-cols-2 gap-3">
@@ -433,7 +433,7 @@ ${(S.coupons||[]).map(c=>`<div class="text-sm flex justify-between items-center 
   <label class="text-xs flex items-center gap-2 sm:col-span-2 cursor-pointer text-pink-300"><input type="checkbox" id="bCustom" checked onchange="$('bP').disabled=this.checked;$('bP').placeholder=this.checked?'Auto: Sum of chosen items − EGP ${BUNDLE_DISCOUNT}':'Fixed bundle price EGP';$('bMinBox').classList.toggle('hidden',!this.checked)"> Customizable bundle (customer picks items from your checked list below; price = sum − EGP ${BUNDLE_DISCOUNT})</label>
   <input id="bP" type="number" class="in" disabled placeholder="Auto: Sum of chosen items − EGP ${BUNDLE_DISCOUNT}">
   <div id="bMinBox"><input id="bMin" type="number" min="2" value="2" class="in" placeholder="Minimum items customer must pick (default 2)"></div>
-  <input id="bOrd" type="number" min="1" class="in sm:col-span-2" placeholder="Admin order # (1 = first, hidden from customers)" value="${nextOrderNum()}">
+  <input id="bOrd" type="number" min="1" class="in sm:col-span-2" placeholder="Admin order # (#1 = oldest/bottom, higher # = newer/top, hidden)" value="${nextOrderNum()}">
   <textarea id="bD" class="in sm:col-span-2" rows="2" placeholder="Description"></textarea>
   <div class="sm:col-span-2"><label class="lb">Tick the products allowed in this bundle / collection:</label><div class="flex flex-wrap gap-3 mt-1">${ordList.filter(p=>!(p.items&&p.items.length)).map(p=>`<label class="text-xs flex items-center gap-1.5 bg-black/40 px-2.5 py-1.5 rounded-lg border border-[#3B185F]"><input type="checkbox" class="bc" value="${p.id}">${esc(p.name)} <span class="text-pink-400">(EGP ${p.price})</span></label>`).join('')}</div></div>
   <input id="bI" type="file" accept="image/*" multiple class="text-xs"><button class="btn" onclick="saveBundle()">Save bundle</button></div></div>`:''}
