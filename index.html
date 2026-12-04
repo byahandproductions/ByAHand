@@ -193,6 +193,11 @@ const isCustomBundle=p=>!!p.customBundle;
 const noSize=p=>!isCase(p)&&!isCloth(p);
 const szt=z=>z?' ('+z+')':'';
 
+/* Admin-only product sort order (older products default to 1, 2, 3...; never shown to customers) */
+const pRank=(p,idx)=>p.order!=null&&p.order!==''&&!Number.isNaN(+p.order)?+p.order:(idx+1);
+const sortedProds=()=>S.products.map((p,idx)=>({p,idx})).sort((a,b)=>(pRank(a.p,a.idx)-pRank(b.p,b.idx))||(a.idx-b.idx)).map(x=>x.p);
+const nextOrderNum=()=>S.products.reduce((m,p,idx)=>Math.max(m,pRank(p,idx)),0)+1;
+
 /* Strict <select> dropdown for phone models on both mobile & desktop */
 const pick=(p,id)=>noSize(p)?'':isCase(p)?`<select id="${id}" class="in !w-auto !py-2 text-xs" style="min-width:9.5rem">${modelOpts()}</select>`:`<select id="${id}" class="in !w-auto !py-2 text-xs">${['S','M','L','XL'].map(z=>`<option>${z}</option>`).join('')}</select>`;
 
@@ -310,7 +315,7 @@ function useCoupon(c){S.form.cc=c;S.wantCoupon=c;$('pm').classList.add('hidden')
 function vid(){const v=S.site.video;if(!v||!v.id)return '';return `<div class="rounded-2xl overflow-hidden mb-10 aspect-video w-full max-h-[70vh]"><iframe class="w-full h-full" src="https://www.youtube.com/embed/${esc(v.id)}?autoplay=1&mute=1&controls=0&loop=1&playlist=${esc(v.id)}&start=${+v.start||0}${v.end?'&end='+(+v.end):''}&rel=0&modestbranding=1" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>`}
 
 function cards(){
- const q=(S.q||'').trim().toLowerCase(),L=S.products.filter(p=>!q||[p.name,p.category,p.collection,p.description].join(' ').toLowerCase().includes(q));
+ const q=(S.q||'').trim().toLowerCase(),L=sortedProds().filter(p=>!q||[p.name,p.category,p.collection,p.description].join(' ').toLowerCase().includes(q));
  return L.length?L.map(p=>{
   const cb=isCustomBundle(p),fb=!cb&&p.items&&p.items.length;
   const badge=cb?`<span class="absolute top-2 left-2 btn !py-1">Build Bundle · -EGP ${BUNDLE_DISCOUNT}</span>`:fb?'<span class="absolute top-2 left-2 btn !py-1">Bundle</span>':'';
@@ -407,6 +412,7 @@ function admin(){
  if(!S.unlocked)return adminLock();
  const T=S.atab||'orders',pend=S.allOrders.filter(o=>o.status=='pending').length;
  const tab=(k,l)=>`<button class="btn2 ${T==k?'border-pink-500 text-pink-400 font-bold':''}" onclick="S.atab='${k}';render();scrollTo(0,0)">${l}</button>`;
+ const ordList=sortedProds();
  return `<div class="flex justify-between items-center mb-6"><h1 class="cz text-3xl g">ADMIN DASHBOARD</h1><button class="btn2" onclick="lockAdmin()">🔒 Lock admin</button></div><div class="flex flex-wrap gap-2 mb-6">${tab('orders','Orders'+(pend?' ('+pend+' waiting)':''))}${tab('accounts','Accounts ('+S.users.length+')')}${tab('coupons','Coupons')}${tab('products','Products')}${tab('settings','Settings')}</div>
  ${T=='orders'?ordersTab():''}${T=='accounts'?accountsTab():''}
  ${T=='coupons'?`
@@ -415,9 +421,10 @@ ${(S.coupons||[]).map(c=>`<div class="text-sm flex justify-between items-center 
  ${T=='products'?`
 <div class="card p-5 mb-6"><h3 class="cz text-white mb-3" id="pT">Add product</h3><input type="hidden" id="pId"><div class="grid sm:grid-cols-2 gap-3">
   <input id="pN" class="in" placeholder="Name"><input id="pP" type="number" class="in" placeholder="Price EGP"><input id="pC" class="in" placeholder="Category (include 'Case' for phone cases)"><input id="pS" class="in font-mono" placeholder="Zink Print SKU">
-  <input id="pCol" class="in sm:col-span-2" placeholder="Collection name (optional, e.g. Fairy Collection)">
+  <input id="pCol" class="in" placeholder="Collection name (optional, e.g. Fairy Collection)">
+  <input id="pOrd" type="number" min="1" class="in" placeholder="Admin order # (1 = first, older items = 1, 2...)" value="${nextOrderNum()}">
   <textarea id="pD" class="in sm:col-span-2" rows="2" placeholder="Description"></textarea><div class="sm:col-span-2"><label class="lb">Photos (first one is the main photo - you can add up to 6)</label><input id="pI" type="file" accept="image/*" multiple class="text-xs" onchange="pickImgs(event)"><div id="pImgs" class="flex flex-wrap gap-3 mt-3">${pImgsHtml()}</div></div><button class="btn" onclick="saveProd()">Save product</button></div></div>
- <div class="card p-5 mb-6 overflow-x-auto"><h3 class="cz text-white mb-3">Products</h3><table class="w-full text-sm">${S.products.map(p=>`<tr class="border-t border-[#3B185F]"><td class="py-2">${im(p.image,'w-10 h-10 rounded object-cover')}</td><td>${esc(p.name)}${p.customBundle?' <span class="text-[10px] text-pink-400">[Custom Bundle]</span>':''}</td><td class="text-pink-400">${p.customBundle?'Sum - 50':p.price}</td><td class="font-mono text-xs">${esc(p.zinkSKU||p.collection||'')}</td><td class="text-right"><button class="btn2" onclick="editProd('${p.id}')">Edit</button> <button class="btn2 text-red-400" onclick="delProd('${p.id}')">Delete</button></td></tr>`).join('')}</table></div>
+ <div class="card p-5 mb-6 overflow-x-auto"><h3 class="cz text-white mb-3">Products (Admin order # hidden from customers)</h3><table class="w-full text-sm">${ordList.map((p,idx)=>`<tr class="border-t border-[#3B185F]"><td class="py-2 font-mono text-xs text-pink-400">#${pRank(p,idx)}</td><td class="py-2">${im(p.image,'w-10 h-10 rounded object-cover')}</td><td>${esc(p.name)}${p.customBundle?' <span class="text-[10px] text-pink-400">[Custom Bundle]</span>':''}</td><td class="text-pink-400">${p.customBundle?'Sum - 50':p.price}</td><td class="font-mono text-xs">${esc(p.zinkSKU||p.collection||'')}</td><td class="text-right"><button class="btn2" onclick="editProd('${p.id}')">Edit</button> <button class="btn2 text-red-400" onclick="delProd('${p.id}')">Delete</button></td></tr>`).join('')}</table></div>
 <div class="card p-5 mb-6"><h3 class="cz text-white mb-1">Bundles &amp; Customizable Collections</h3>
  <p class="text-xs text-gray-400 mb-3">Create a fixed bundle with a set price, OR a <b>Customizable Collection Bundle</b> where you choose which items belong to the collection and customers pick what they want (including phone model if a phone case is picked). Price automatically equals <b>sum of chosen items − EGP ${BUNDLE_DISCOUNT}</b>.</p>
  <div class="grid sm:grid-cols-2 gap-3">
@@ -426,8 +433,9 @@ ${(S.coupons||[]).map(c=>`<div class="text-sm flex justify-between items-center 
   <label class="text-xs flex items-center gap-2 sm:col-span-2 cursor-pointer text-pink-300"><input type="checkbox" id="bCustom" checked onchange="$('bP').disabled=this.checked;$('bP').placeholder=this.checked?'Auto: Sum of chosen items − EGP ${BUNDLE_DISCOUNT}':'Fixed bundle price EGP';$('bMinBox').classList.toggle('hidden',!this.checked)"> Customizable bundle (customer picks items from your checked list below; price = sum − EGP ${BUNDLE_DISCOUNT})</label>
   <input id="bP" type="number" class="in" disabled placeholder="Auto: Sum of chosen items − EGP ${BUNDLE_DISCOUNT}">
   <div id="bMinBox"><input id="bMin" type="number" min="2" value="2" class="in" placeholder="Minimum items customer must pick (default 2)"></div>
+  <input id="bOrd" type="number" min="1" class="in sm:col-span-2" placeholder="Admin order # (1 = first, hidden from customers)" value="${nextOrderNum()}">
   <textarea id="bD" class="in sm:col-span-2" rows="2" placeholder="Description"></textarea>
-  <div class="sm:col-span-2"><label class="lb">Tick the products allowed in this bundle / collection:</label><div class="flex flex-wrap gap-3 mt-1">${S.products.filter(p=>!(p.items&&p.items.length)).map(p=>`<label class="text-xs flex items-center gap-1.5 bg-black/40 px-2.5 py-1.5 rounded-lg border border-[#3B185F]"><input type="checkbox" class="bc" value="${p.id}">${esc(p.name)} <span class="text-pink-400">(EGP ${p.price})</span></label>`).join('')}</div></div>
+  <div class="sm:col-span-2"><label class="lb">Tick the products allowed in this bundle / collection:</label><div class="flex flex-wrap gap-3 mt-1">${ordList.filter(p=>!(p.items&&p.items.length)).map(p=>`<label class="text-xs flex items-center gap-1.5 bg-black/40 px-2.5 py-1.5 rounded-lg border border-[#3B185F]"><input type="checkbox" class="bc" value="${p.id}">${esc(p.name)} <span class="text-pink-400">(EGP ${p.price})</span></label>`).join('')}</div></div>
   <input id="bI" type="file" accept="image/*" multiple class="text-xs"><button class="btn" onclick="saveBundle()">Save bundle</button></div></div>`:''}
  ${T=='settings'?`<div class="grid md:grid-cols-2 gap-6 mb-6">
  <div class="card p-5 space-y-2"><h3 class="cz text-white">Brand logo</h3><div class="flex items-center gap-4">${im(S.site.logoUrl,'w-16 h-16 rounded-full object-cover border border-pink-500')}<input type="file" accept="image/*" class="text-xs" onchange="setSite(event,'logoUrl','site')"></div><p class="text-xs text-gray-500">Saved online - visible to every visitor.</p></div>
@@ -658,16 +666,17 @@ async function saveProd(){
  const id=$('pId').value,old=S.products.find(p=>p.id==id);
  try{
   const imgs=[...(S.pImgs||[])];
-  const d={name:$('pN').value.trim(),price:+$('pP').value,category:$('pC').value.trim(),collection:$('pCol').value.trim(),zinkSKU:$('pS').value.trim(),description:$('pD').value.trim(),image:imgs[0]||'',images:imgs};
+  const ordVal=+$('pOrd').value;
+  const d={name:$('pN').value.trim(),price:+$('pP').value,category:$('pC').value.trim(),collection:$('pCol').value.trim(),zinkSKU:$('pS').value.trim(),description:$('pD').value.trim(),image:imgs[0]||'',images:imgs,order:ordVal>0?ordVal:nextOrderNum()};
   if(old&&old.items&&old.items.length){d.items=old.items;d.customBundle=!!old.customBundle;d.minItems=old.minItems||2}
   if(!d.name||(!d.price&&!d.customBundle)||(!d.zinkSKU&&!d.items))return toast('Name, price and SKU are required','e');
   if(imgs.join('').length>850000)return toast('The photos are too big together - remove one or two','e');
   id?await db.doc('products/'+id).set(d):await db.collection('products').add(d);
-  $('pId').value='';$('pN').value='';$('pP').value='';$('pC').value='';$('pCol').value='';$('pS').value='';$('pD').value='';$('pT').textContent='Add product';
+  $('pId').value='';$('pN').value='';$('pP').value='';$('pC').value='';$('pCol').value='';$('pS').value='';$('pD').value='';$('pOrd').value=nextOrderNum();$('pT').textContent='Add product';
   S.pImgs=[];drawPImgs();toast('Product saved')
  }catch(x){toast(x.message,'e')}
 }
-function editProd(id){const p=S.products.find(x=>x.id==id);$('pId').value=id;$('pN').value=p.name;$('pP').value=p.price||0;$('pC').value=p.category||'';$('pCol').value=p.collection||'';$('pS').value=p.zinkSKU||'';$('pD').value=p.description||'';$('pT').textContent='Edit product';S.pImgs=[...imgsOf(p)];drawPImgs();scrollTo(0,300)}
+function editProd(id){const idx=S.products.findIndex(x=>x.id==id),p=S.products[idx];if(!p)return;$('pId').value=id;$('pN').value=p.name;$('pP').value=p.price||0;$('pC').value=p.category||'';$('pCol').value=p.collection||'';$('pS').value=p.zinkSKU||'';$('pD').value=p.description||'';$('pOrd').value=pRank(p,idx);$('pT').textContent='Edit product';S.pImgs=[...imgsOf(p)];drawPImgs();scrollTo(0,300)}
 async function delProd(id){if(confirm('Delete this product?'))await db.doc('products/'+id).delete()}
 async function setStatus(id,v){try{await db.doc('orders/'+id).update({status:v});toast('Updated')}catch(x){toast(x.message,'e')}}
 
@@ -815,6 +824,7 @@ async function saveSite(){const u=$('sVid').value.trim(),m=u.match(/(?:v=|youtu\
 async function saveBundle(){
  const fs=[...$('bI').files].slice(0,6),items=[...document.querySelectorAll('.bc:checked')].map(c=>c.value);
  const custom=$('bCustom').checked,price=+$('bP').value,minItems=Math.max(2,+$('bMin').value||2);
+ const ordVal=+$('bOrd').value;
  if(!$('bN').value.trim()||(!custom&&!price)||items.length<2)return toast('Name, price (or customizable mode), and at least 2 products needed','e');
  try{
   await db.collection('products').add({
@@ -823,6 +833,7 @@ async function saveBundle(){
    price:custom?0:price,
    customBundle:custom,
    minItems,
+   order:ordVal>0?ordVal:nextOrderNum(),
    category:'Bundle',
    description:$('bD').value.trim(),
    zinkSKU:'',
